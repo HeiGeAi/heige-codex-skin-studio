@@ -10,7 +10,7 @@
 
 One image becomes one theme. After install, switching skins is a single click in the top menu, and one click restores the official UI.
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE)
 ![Platform](https://img.shields.io/badge/platform-macOS%20%7C%20Windows-black)
 ![Codex Desktop](https://img.shields.io/badge/Codex-Desktop-10a37f)
 [![Featured on Agent Skins](https://agentskins.app/badge/creator/heigeai.svg)](https://agentskins.app/creators/heigeai)
@@ -100,7 +100,7 @@ The same engine reskins WorkBuddy through loopback CDP on `127.0.0.1:9342` (sepa
 
 ## License and assets
 
-Code is under the [MIT License](LICENSE). The license covers software code only and grants no rights to characters, trademarks, or third-party artwork. Per-file provenance lives in [ASSET_PROVENANCE.md](ASSET_PROVENANCE.md); release boundaries in [NOTICE.md](NOTICE.md).
+HeiGeAi’s own work is covered by [MIT + NO CLAUDE (MITNC-1.0)](LICENSE). Section 2 excludes Anthropic and the other parties defined there. Earlier MIT versions and external contributions retain the [original MIT terms and copyright notices](NOTICE.md). The license covers software code only and grants no rights to characters, trademarks, or third-party artwork. Per-file provenance lives in [ASSET_PROVENANCE.md](ASSET_PROVENANCE.md); release boundaries in [NOTICE.md](NOTICE.md).
 
 Built by [HeiGeAi](https://github.com/HeiGeAi). More open-source projects on the org page.
 
