@@ -341,6 +341,15 @@ test("archive is a strict runtime allowlist with fixed metadata", async (t) => {
     /打开、关闭和修复必须分别走版本绑定的 `launcher-apply`、`launcher-close`、`launcher-repair`/,
   );
   assert.match(packagedSkill, /关闭只暂停当前会话并保留最近主题和常驻选择/);
+  const presets = names.filter((entry) => entry.endsWith("/theme.json") && entry.includes("/payload/themes/"));
+  assert.ok(presets.length > 0, "the Skill must ship bundled themes");
+  for (const entry of presets) {
+    const id = entry.split("/").at(-2);
+    assert.ok(packagedSkill.includes("`" + id + "`"), "SKILL.md is missing the bundled theme " + id);
+  }
+  for (const term of ["自定义图片", "本机用户主题库", "删除", "正式主题"]) {
+    assert.ok(packagedSkill.includes(term), "SKILL.md is missing upload guidance for " + term);
+  }
 });
 
 test("CLI requires exact explicit absolute output and epoch arguments", async (t) => {
