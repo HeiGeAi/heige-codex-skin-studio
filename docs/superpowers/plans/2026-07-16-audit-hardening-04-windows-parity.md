@@ -16,42 +16,42 @@
 
 ## File map
 
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/scripts/windows/lib/common.ps1`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/scripts/windows/lib/scheduled-task.ps1`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/scripts/windows/lib/start-menu.ps1`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/scripts/windows/controller.ps1`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/scripts/windows/enable-skin.ps1`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/scripts/windows/enable-skin.bat`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/scripts/windows/resume.ps1`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/scripts/windows/resume.bat`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/scripts/windows/restore.ps1`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/scripts/windows/restore.bat`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/scripts/windows/install.ps1`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/scripts/windows/install.bat`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/scripts/windows/apply.ps1`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/scripts/windows/apply.bat`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/scripts/windows/customize.ps1`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/scripts/windows/customize.bat`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/scripts/windows/pause.ps1`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/scripts/windows/pause.bat`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/skill/heige-codex-skin-studio/scripts/install.ps1`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/skill/heige-codex-skin-studio/scripts/install.bat`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/skill/heige-codex-skin-studio/SKILL.md`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/skill/heige-codex-skin-studio/README.md`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/test/windows/TestHelpers.ps1`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/test/windows/resolver.test.ps1`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/test/windows/scheduled-task.test.ps1`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/test/windows/entrypoints.test.ps1`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/test/windows/run-tests.ps1`
+- Modify: `./scripts/windows/lib/common.ps1`
+- Create: `./scripts/windows/lib/scheduled-task.ps1`
+- Create: `./scripts/windows/lib/start-menu.ps1`
+- Create: `./scripts/windows/controller.ps1`
+- Create: `./scripts/windows/enable-skin.ps1`
+- Create: `./scripts/windows/enable-skin.bat`
+- Create: `./scripts/windows/resume.ps1`
+- Create: `./scripts/windows/resume.bat`
+- Create: `./scripts/windows/restore.ps1`
+- Create: `./scripts/windows/restore.bat`
+- Modify: `./scripts/windows/install.ps1`
+- Modify: `./scripts/windows/install.bat`
+- Modify: `./scripts/windows/apply.ps1`
+- Modify: `./scripts/windows/apply.bat`
+- Modify: `./scripts/windows/customize.ps1`
+- Modify: `./scripts/windows/customize.bat`
+- Modify: `./scripts/windows/pause.ps1`
+- Modify: `./scripts/windows/pause.bat`
+- Create: `./skill/heige-codex-skin-studio/scripts/install.ps1`
+- Create: `./skill/heige-codex-skin-studio/scripts/install.bat`
+- Modify: `./skill/heige-codex-skin-studio/SKILL.md`
+- Modify: `./skill/heige-codex-skin-studio/README.md`
+- Create: `./test/windows/TestHelpers.ps1`
+- Create: `./test/windows/resolver.test.ps1`
+- Create: `./test/windows/scheduled-task.test.ps1`
+- Create: `./test/windows/entrypoints.test.ps1`
+- Create: `./test/windows/run-tests.ps1`
 
 ## Task 1: Make Windows app and Node resolution deterministic
 
 **Files:**
 
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/scripts/windows/lib/common.ps1`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/test/windows/TestHelpers.ps1`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/test/windows/resolver.test.ps1`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/test/windows/run-tests.ps1`
+- Modify: `./scripts/windows/lib/common.ps1`
+- Create: `./test/windows/TestHelpers.ps1`
+- Create: `./test/windows/resolver.test.ps1`
+- Create: `./test/windows/run-tests.ps1`
 
 - [ ] **Step 1: Write failing pure resolver tests**
 
@@ -132,10 +132,10 @@ git commit -m "fix(windows): resolve Codex deterministically and require Node 22
 
 **Files:**
 
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/scripts/windows/lib/scheduled-task.ps1`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/scripts/windows/controller.ps1`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/test/windows/scheduled-task.test.ps1`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/test/windows/run-tests.ps1`
+- Create: `./scripts/windows/lib/scheduled-task.ps1`
+- Create: `./scripts/windows/controller.ps1`
+- Create: `./test/windows/scheduled-task.test.ps1`
+- Modify: `./test/windows/run-tests.ps1`
 
 - [ ] **Step 1: Write failing task-definition and isolation tests**
 
@@ -198,23 +198,23 @@ git commit -m "feat(windows): add user scoped controller task"
 
 **Files:**
 
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/scripts/windows/lib/start-menu.ps1`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/scripts/windows/enable-skin.ps1`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/scripts/windows/enable-skin.bat`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/scripts/windows/resume.ps1`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/scripts/windows/resume.bat`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/scripts/windows/restore.ps1`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/scripts/windows/restore.bat`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/scripts/windows/install.ps1`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/scripts/windows/install.bat`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/scripts/windows/apply.ps1`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/scripts/windows/apply.bat`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/scripts/windows/customize.ps1`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/scripts/windows/customize.bat`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/scripts/windows/pause.ps1`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/scripts/windows/pause.bat`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/test/windows/entrypoints.test.ps1`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/test/windows/run-tests.ps1`
+- Create: `./scripts/windows/lib/start-menu.ps1`
+- Create: `./scripts/windows/enable-skin.ps1`
+- Create: `./scripts/windows/enable-skin.bat`
+- Create: `./scripts/windows/resume.ps1`
+- Create: `./scripts/windows/resume.bat`
+- Create: `./scripts/windows/restore.ps1`
+- Create: `./scripts/windows/restore.bat`
+- Modify: `./scripts/windows/install.ps1`
+- Modify: `./scripts/windows/install.bat`
+- Modify: `./scripts/windows/apply.ps1`
+- Modify: `./scripts/windows/apply.bat`
+- Modify: `./scripts/windows/customize.ps1`
+- Modify: `./scripts/windows/customize.bat`
+- Modify: `./scripts/windows/pause.ps1`
+- Modify: `./scripts/windows/pause.bat`
+- Create: `./test/windows/entrypoints.test.ps1`
+- Modify: `./test/windows/run-tests.ps1`
 
 - [ ] **Step 1: Write failing entrypoint and formatting tests**
 
@@ -295,11 +295,11 @@ git commit -m "feat(windows): add install re-enable pause resume and restore"
 
 **Files:**
 
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/skill/heige-codex-skin-studio/scripts/install.ps1`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/skill/heige-codex-skin-studio/scripts/install.bat`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/skill/heige-codex-skin-studio/SKILL.md`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/skill/heige-codex-skin-studio/README.md`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/test/windows/entrypoints.test.ps1`
+- Create: `./skill/heige-codex-skin-studio/scripts/install.ps1`
+- Create: `./skill/heige-codex-skin-studio/scripts/install.bat`
+- Modify: `./skill/heige-codex-skin-studio/SKILL.md`
+- Modify: `./skill/heige-codex-skin-studio/README.md`
+- Modify: `./test/windows/entrypoints.test.ps1`
 
 - [ ] **Step 1: Write failing package-surface tests**
 

@@ -196,7 +196,7 @@ Run:
 
 ```bash
 node scripts/package-skill.mjs \
-  --output "/Users/blakexu/Documents/Codex 皮肤/output/heige-codex-skin-studio.skill" \
+  --output "$(git rev-parse --show-toplevel)/output/heige-codex-skin-studio.skill" \
   --source-date-epoch 1784160000
 ```
 

@@ -639,7 +639,7 @@ git commit -m "feat: expose manual version checks in theme center"
 ### Task 5: 本机验收与远端交付
 
 **Files:**
-- Verify: `/Users/blakexu/.codex/heige-codex-skin-studio`
+- Verify: `$HOME/.codex/heige-codex-skin-studio`
 
 - [ ] **Step 1: 安装最终候选**
 

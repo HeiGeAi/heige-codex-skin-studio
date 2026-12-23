@@ -14,49 +14,49 @@
 
 ## File map
 
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/.gitignore`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/.gitattributes`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/.github/workflows/ci.yml`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/SECURITY.md`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/ASSET_PROVENANCE.md`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/NOTICE.md`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/package.json`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/package-lock.json`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/scripts/package-skill.mjs`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/scripts/skill-package-manifest.json`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/scripts/package-skill.command`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/scripts/sync-llms.mjs`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/scripts/check-asset-provenance.mjs`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/scripts/update-release-hash.mjs`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/README.md`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/llms.txt`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/llms-full.txt`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/ai.txt`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/skill/heige-codex-skin-studio/README.md`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/skill/heige-codex-skin-studio/SKILL.md`
-- Delete: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/custom-pet/miku-future/spritesheet.webp.before-direction-fix-20260716-023917`
-- Delete: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/custom-pet/miku-future/spritesheet.webp.before-eye-fix-20260716-090637`
-- Delete: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/reports/codex-dream-skin-comparison-2026-07-16.md`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/docs/release/2026-07-16-audit-hardening-disposition.md`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/docs/release/2026-07-16-macos-verification.md`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/test/docs-sync.test.mjs`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/test/release-governance.test.mjs`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/test/skill-package.test.mjs`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/test/live-macos-acceptance.mjs`
-- Regenerate only after final verification: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/output/heige-codex-skin-studio.skill`
+- Modify: `./.gitignore`
+- Create: `./.gitattributes`
+- Create: `./.github/workflows/ci.yml`
+- Create: `./SECURITY.md`
+- Create: `./ASSET_PROVENANCE.md`
+- Modify: `./NOTICE.md`
+- Modify: `./package.json`
+- Modify: `./package-lock.json`
+- Create: `./scripts/package-skill.mjs`
+- Create: `./scripts/skill-package-manifest.json`
+- Modify: `./scripts/package-skill.command`
+- Create: `./scripts/sync-llms.mjs`
+- Create: `./scripts/check-asset-provenance.mjs`
+- Create: `./scripts/update-release-hash.mjs`
+- Modify: `./README.md`
+- Modify: `./llms.txt`
+- Modify: `./llms-full.txt`
+- Modify: `./ai.txt`
+- Modify: `./skill/heige-codex-skin-studio/README.md`
+- Modify: `./skill/heige-codex-skin-studio/SKILL.md`
+- Delete: `./custom-pet/miku-future/spritesheet.webp.before-direction-fix-20260716-023917`
+- Delete: `./custom-pet/miku-future/spritesheet.webp.before-eye-fix-20260716-090637`
+- Delete: `./reports/codex-dream-skin-comparison-2026-07-16.md`
+- Create: `./docs/release/2026-07-16-audit-hardening-disposition.md`
+- Create: `./docs/release/2026-07-16-macos-verification.md`
+- Create: `./test/docs-sync.test.mjs`
+- Create: `./test/release-governance.test.mjs`
+- Modify: `./test/skill-package.test.mjs`
+- Create: `./test/live-macos-acceptance.mjs`
+- Regenerate only after final verification: `./output/heige-codex-skin-studio.skill`
 
 ## Task 1: Document the security boundary and asset provenance honestly
 
 **Files:**
 
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/SECURITY.md`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/ASSET_PROVENANCE.md`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/NOTICE.md`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/scripts/check-asset-provenance.mjs`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/test/release-governance.test.mjs`
-- Delete: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/custom-pet/miku-future/spritesheet.webp.before-direction-fix-20260716-023917`
-- Delete: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/custom-pet/miku-future/spritesheet.webp.before-eye-fix-20260716-090637`
-- Delete: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/reports/codex-dream-skin-comparison-2026-07-16.md`
+- Create: `./SECURITY.md`
+- Create: `./ASSET_PROVENANCE.md`
+- Modify: `./NOTICE.md`
+- Create: `./scripts/check-asset-provenance.mjs`
+- Create: `./test/release-governance.test.mjs`
+- Delete: `./custom-pet/miku-future/spritesheet.webp.before-direction-fix-20260716-023917`
+- Delete: `./custom-pet/miku-future/spritesheet.webp.before-eye-fix-20260716-090637`
+- Delete: `./reports/codex-dream-skin-comparison-2026-07-16.md`
 
 - [ ] **Step 1: Write failing security and repository-hygiene tests**
 
@@ -87,7 +87,7 @@ test("every tracked visual asset has a provenance row", async () => {
 - [ ] **Step 2: Verify RED**
 
 ```bash
-cd "/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio"
+cd "$(git rev-parse --show-toplevel)"
 node --test test/release-governance.test.mjs
 ```
 
@@ -123,13 +123,13 @@ git commit -m "docs(security): document CDP and asset provenance boundaries"
 
 **Files:**
 
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/.gitignore`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/package.json`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/package-lock.json`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/scripts/package-skill.mjs`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/scripts/skill-package-manifest.json`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/scripts/package-skill.command`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/test/skill-package.test.mjs`
+- Modify: `./.gitignore`
+- Modify: `./package.json`
+- Modify: `./package-lock.json`
+- Create: `./scripts/package-skill.mjs`
+- Create: `./scripts/skill-package-manifest.json`
+- Modify: `./scripts/package-skill.command`
+- Modify: `./test/skill-package.test.mjs`
 
 - [ ] **Step 1: Pin the zip library and write failing reproducibility tests**
 
@@ -210,16 +210,16 @@ git commit -m "build(skill): make package output reproducible and allowlisted"
 
 **Files:**
 
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/scripts/sync-llms.mjs`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/README.md`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/llms.txt`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/llms-full.txt`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/ai.txt`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/skill/heige-codex-skin-studio/README.md`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/skill/heige-codex-skin-studio/SKILL.md`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/docs/release/2026-07-16-audit-hardening-disposition.md`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/test/docs-sync.test.mjs`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/test/release-governance.test.mjs`
+- Create: `./scripts/sync-llms.mjs`
+- Modify: `./README.md`
+- Modify: `./llms.txt`
+- Modify: `./llms-full.txt`
+- Modify: `./ai.txt`
+- Modify: `./skill/heige-codex-skin-studio/README.md`
+- Modify: `./skill/heige-codex-skin-studio/SKILL.md`
+- Create: `./docs/release/2026-07-16-audit-hardening-disposition.md`
+- Create: `./test/docs-sync.test.mjs`
+- Modify: `./test/release-governance.test.mjs`
 
 - [ ] **Step 1: Write failing synchronization and claim tests**
 
@@ -286,9 +286,9 @@ git commit -m "docs: synchronize product claims and remote disposition"
 
 **Files:**
 
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/.gitattributes`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/.github/workflows/ci.yml`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/test/release-governance.test.mjs`
+- Create: `./.gitattributes`
+- Create: `./.github/workflows/ci.yml`
+- Modify: `./test/release-governance.test.mjs`
 
 - [ ] **Step 1: Write the failing workflow contract test**
 
@@ -355,7 +355,7 @@ git commit -m "ci: add Node macOS Windows and package gates"
 - [ ] **Step 1: Run both supported local Node runtimes and deterministic package checks**
 
 ```bash
-cd "/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio"
+cd "$(git rev-parse --show-toplevel)"
 npm ci
 node --version
 npm test
@@ -377,7 +377,7 @@ Expected: system Node 22 and bundled Node 24 suites PASS, package hashes match, 
 
 - [ ] **Step 2: Dispatch the 200-agent review panel**
 
-Read and apply these local expert contracts from `/Users/blakexu/Documents/开源项目/repos/200-agent/agents/`:
+Read and apply these local expert contracts from `$HOME/Documents/开源项目/repos/200-agent/agents/`:
 
 1. `software-architect.md` for state/controller/platform boundaries.
 2. `appsec-secure-code-engineer.md` for CDP, token, CORS, paths, secrets, and lifecycle threats.
@@ -408,8 +408,8 @@ Skip the commit only if no file changed.
 
 **Files:**
 
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/test/live-macos-acceptance.mjs`
-- Create after the run: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/docs/release/2026-07-16-macos-verification.md`
+- Create: `./test/live-macos-acceptance.mjs`
+- Create after the run: `./docs/release/2026-07-16-macos-verification.md`
 - Modify only migration defects found by the live run.
 
 - [ ] **Step 1: Write the opt-in live harness and verify it skips by default**
@@ -451,19 +451,19 @@ Expected: the default run reports one skip and changes nothing. The opt-in prefl
 
 The harness must rediscover the current app, exact executable, PID, start time, CDP port owner, selected legacy theme, old plist, old loaded label, and new-label absence. It also reads the exact main renderer's `location.origin` and requires `app://-` before testing the control channel. It must not hardcode the previously observed PID 3778. If the port is not owned by that exact process, the renderer origin differs, the theme is invalid, or the old plist cannot be attributed to this tool, abort before uninstalling or restarting anything.
 
-Attribute the legacy job only from the same fixed tuple used in Plan 2: canonical plist path, exact label, `/bin/zsh` plus the positively identified legacy `scripts/lib/skin-watchdog.zsh`, `RunAtLoad=true`, `StartInterval=15`, `AbandonProcessGroup=true`, and port `9341`. The 2026-07-16 read-only evidence showed that `ProgramArguments` still pointed to `/Users/blakexu/.codex/heige-codex-skin-studio/scripts/lib/skin-watchdog.zsh`; only state and log fields contained `/tmp/a&b<c>d`. Rediscover this instead of trusting the old snapshot. A polluted state/log path is recorded as untrusted and never traversed or deleted; polluted executable arguments abort migration.
+Attribute the legacy job only from the same fixed tuple used in Plan 2: canonical plist path, exact label, `/bin/zsh` plus the positively identified legacy `scripts/lib/skin-watchdog.zsh`, `RunAtLoad=true`, `StartInterval=15`, `AbandonProcessGroup=true`, and port `9341`. The 2026-07-16 read-only evidence showed that `ProgramArguments` still pointed to `$HOME/.codex/heige-codex-skin-studio/scripts/lib/skin-watchdog.zsh`; only state and log fields contained `/tmp/a&b<c>d`. Rediscover this instead of trusting the old snapshot. A polluted state/log path is recorded as untrusted and never traversed or deleted; polluted executable arguments abort migration.
 
-Snapshot the validated old plist, its mode and loaded status, legacy theme record, product-owned legacy install tree needed by the old job, existing schema 2 state if any, launcher registration, user persistence choice, and functional Codex mode into a directory such as `/Users/blakexu/Library/Application Support/HeiGeCodexSkinStudio/migration-backup/20260716T213000Z/`, where the final component is generated from the current UTC time in `YYYYMMDDTHHMMSSZ` form. Use directory mode `0700` and file mode `0600`, record SHA-256 for every copied file, and refuse symlinks or paths outside positively identified product roots. The previously observed `/tmp/a&b<c>d` remains untouched.
+Snapshot the validated old plist, its mode and loaded status, legacy theme record, product-owned legacy install tree needed by the old job, existing schema 2 state if any, launcher registration, user persistence choice, and functional Codex mode into a directory such as `$HOME/Library/Application Support/HeiGeCodexSkinStudio/migration-backup/20260716T213000Z/`, where the final component is generated from the current UTC time in `YYYYMMDDTHHMMSSZ` form. Use directory mode `0700` and file mode `0600`, record SHA-256 for every copied file, and refuse symlinks or paths outside positively identified product roots. The previously observed `/tmp/a&b<c>d` remains untouched.
 
 Before the first mutation, create and `fsync` a mode-`0600` `live-migration.json` journal containing the backup path, pre-state hashes, pre-run process mode, and phase `prepared`. Advance and `fsync` it after install swap, new-state write, new-label bootstrap, old-label bootout, and old-plist removal. The `rollback-then-clean` sequence injects a failure after old-label bootout, waits for reverse recovery and verifies the complete pre-state, then and only then begins the clean migration. The helper also exposes each other boundary to isolated adapter tests, so rollback is executable rather than narrative.
 
 - [ ] **Step 3: Install stable files and perform one-time migration**
 
 ```bash
-HEIGE_SKIP_APPLY=1 "/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/scripts/install.command"
+HEIGE_SKIP_APPLY=1 "$(git rev-parse --show-toplevel)/scripts/install.command"
 ```
 
-Use the installed CLI's internal `migrate-legacy` command under the common operation lease. Because the live legacy LaunchAgent was loaded and `/Users/blakexu/.codex/heige-codex-skin-persist` held a valid theme at audit time, migrate to `schemaVersion=2` and `persistenceEnabled=true` only if those facts are still true. Bootstrap and verify `com.heige.codex-skin-controller` before unloading the validated `com.heige.codex-skin-watchdog`; confirm the old label is absent before removing only its canonical validated plist; then confirm the new label's exact stable ProgramArguments with `launchctl print`.
+Use the installed CLI's internal `migrate-legacy` command under the common operation lease. Because the live legacy LaunchAgent was loaded and `$HOME/.codex/heige-codex-skin-persist` held a valid theme at audit time, migrate to `schemaVersion=2` and `persistenceEnabled=true` only if those facts are still true. Bootstrap and verify `com.heige.codex-skin-controller` before unloading the validated `com.heige.codex-skin-watchdog`; confirm the old label is absent before removing only its canonical validated plist; then confirm the new label's exact stable ProgramArguments with `launchctl print`.
 
 Implement the live mutation as `try/catch/finally`. Any thrown error or failed assertion runs reverse rollback from the durable phase journal: boot out the new job, restore its plist/state to the precise pre-state, atomically restore the legacy install tree and old plist bytes/mode, re-bootstrap and verify the old job when it was previously loaded, restore the legacy theme record and user preference, and restore functional Codex mode. If Codex was originally closed, leave it closed; if it was running, restore CDP versus native mode and skin presence with a newly verified process identity. `finally` verifies the recovered labels, state hashes, preference, port ownership, and process mode. Keep the journal and report both primary and rollback errors if recovery is incomplete. Never claim success merely because cleanup ran.
 
@@ -474,11 +474,11 @@ Run one detached harness because it will normally restart Codex. The single proc
 ```bash
 umask 077
 RUN_STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
-RUN_DIR="/Users/blakexu/Library/Application Support/HeiGeCodexSkinStudio/live-acceptance/$RUN_STAMP"
+RUN_DIR="$HOME/Library/Application Support/HeiGeCodexSkinStudio/live-acceptance/$RUN_STAMP"
 mkdir -p "$RUN_DIR"
-LATEST_FILE="/Users/blakexu/Library/Application Support/HeiGeCodexSkinStudio/live-acceptance/latest-run.txt"
+LATEST_FILE="$HOME/Library/Application Support/HeiGeCodexSkinStudio/live-acceptance/latest-run.txt"
 printf '%s\n' "$RUN_DIR" >"$LATEST_FILE"
-nohup env HEIGE_RUN_LIVE_MACOS=1 HEIGE_LIVE_SEQUENCE=rollback-then-clean HEIGE_LIVE_RESULT_JSON="$RUN_DIR/result.json" HEIGE_LIVE_REPORT_MD="/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/docs/release/2026-07-16-macos-verification.md" node --test test/live-macos-acceptance.mjs >"$RUN_DIR/run.log" 2>&1 < /dev/null &
+nohup env HEIGE_RUN_LIVE_MACOS=1 HEIGE_LIVE_SEQUENCE=rollback-then-clean HEIGE_LIVE_RESULT_JSON="$RUN_DIR/result.json" HEIGE_LIVE_REPORT_MD="$(git rev-parse --show-toplevel)/docs/release/2026-07-16-macos-verification.md" node --test test/live-macos-acceptance.mjs >"$RUN_DIR/run.log" 2>&1 < /dev/null &
 LIVE_PID=$!
 printf '%s\n' "$LIVE_PID" >"$RUN_DIR/run.pid"
 ```
@@ -492,7 +492,7 @@ The detached harness must:
 3. Verify the current skin and menu survive a renderer reload in the same process.
 4. Normally exit Codex; verify the controller unregisters and exits.
 5. Launch Codex normally; verify no CDP owner, no controller label, and no injection path.
-6. Open `/Users/blakexu/Applications/HeiGe 皮肤启动器.app`; verify normal restart, controller registration, CDP, last valid theme, and menu return.
+6. Open `$HOME/Applications/HeiGe 皮肤启动器.app`; verify normal restart, controller registration, CDP, last valid theme, and menu return.
 7. Verify pause stays paused across controller ticks and resume restores.
 8. Verify restore restarts normally with no CDP, then use the launcher once more to re-enable.
 9. Leave the final persistence value equal to the user's pre-migration legacy choice, which is expected to be `true` only if revalidated in Step 2.
@@ -503,7 +503,7 @@ The generated report redacts token, user paths beyond named product paths, envir
 
 ```bash
 node --test test/live-macos-acceptance.mjs
-RUN_DIR="$(<"/Users/blakexu/Library/Application Support/HeiGeCodexSkinStudio/live-acceptance/latest-run.txt")"
+RUN_DIR="$(<"$HOME/Library/Application Support/HeiGeCodexSkinStudio/live-acceptance/latest-run.txt")"
 LIVE_PID="$(<"$RUN_DIR/run.pid")"
 if kill -0 "$LIVE_PID" 2>/dev/null; then exit 75; fi
 node -e 'const fs=require("fs"); const r=JSON.parse(fs.readFileSync(process.argv[1])); if (r.status!=="PASS" || r.rollback?.status!=="PASS" || r.clean?.status!=="PASS") process.exit(1)' "$RUN_DIR/result.json"
@@ -523,15 +523,15 @@ git commit -m "test(macos): record live controller and option 1 acceptance"
 
 **Files:**
 
-- Regenerate: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/output/heige-codex-skin-studio.skill`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/docs/release/2026-07-16-audit-hardening-disposition.md`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/scripts/update-release-hash.mjs`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/test/release-governance.test.mjs`
+- Regenerate: `./output/heige-codex-skin-studio.skill`
+- Modify: `./docs/release/2026-07-16-audit-hardening-disposition.md`
+- Create: `./scripts/update-release-hash.mjs`
+- Modify: `./test/release-governance.test.mjs`
 
 - [ ] **Step 1: Run the final verification-before-completion gate**
 
 ```bash
-cd "/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio"
+cd "$(git rev-parse --show-toplevel)"
 npm test
 "/Applications/ChatGPT.app/Contents/Resources/cua_node/bin/node" --test
 node scripts/sync-llms.mjs --check
@@ -546,7 +546,7 @@ Use `superpowers:verification-before-completion`. Do not claim completion from o
 
 ```bash
 HEIGE_ALLOW_TRACKED_PACKAGE_OUTPUT=1 node scripts/package-skill.mjs \
-  --output "/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/output/heige-codex-skin-studio.skill" \
+  --output "$(git rev-parse --show-toplevel)/output/heige-codex-skin-studio.skill" \
   --source-date-epoch 1784131200
 tmpdir=$(mktemp -d)
 node scripts/package-skill.mjs --output "$tmpdir/verify.skill" --source-date-epoch 1784131200
@@ -594,7 +594,7 @@ For each failure, inspect the real log, reproduce locally where possible, add a 
 ## Plan 5 completion gate
 
 ```bash
-cd "/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio"
+cd "$(git rev-parse --show-toplevel)"
 git status --short
 git log --oneline origin/main..HEAD
 gh pr view --repo HeiGeAi/heige-codex-skin-studio --json url,isDraft,headRefName,baseRefName,statusCheckRollup

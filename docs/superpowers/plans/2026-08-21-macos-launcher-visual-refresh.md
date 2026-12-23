@@ -121,7 +121,7 @@ Run:
 ```bash
 node scripts/sync-llms.mjs
 HEIGE_ALLOW_TRACKED_PACKAGE_OUTPUT=1 node scripts/package-skill.mjs \
-  --output '/Users/blakexu/.codex/worktrees/macos-launcher-v3/Codex 皮肤/output/heige-codex-skin-studio.skill' \
+  --output "$(git rev-parse --show-toplevel)/output/heige-codex-skin-studio.skill" \
   --source-date-epoch 1704067200
 ```
 
@@ -135,7 +135,7 @@ Expected: 0 failures and the full provenance audit passes.
 
 - [ ] **Step 4: Install only from the final artifact and inspect the real window**
 
-Extract with `/usr/bin/ditto`, run the packaged `scripts/install.command`, reopen `/Users/blakexu/Applications/HeiGe 皮肤启动器.app`, and verify the real Codex and WorkBuddy icons, Dark appearance contrast, action labels, recent themes and footer state.
+Extract with `/usr/bin/ditto`, run the packaged `scripts/install.command`, reopen `$HOME/Applications/HeiGe 皮肤启动器.app`, and verify the real Codex and WorkBuddy icons, Dark appearance contrast, action labels, recent themes and footer state.
 
 - [ ] **Step 5: Commit the verified local iteration**
 

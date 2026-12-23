@@ -121,7 +121,7 @@ Run:
 
 ```bash
 HEIGE_ALLOW_TRACKED_PACKAGE_OUTPUT=1 node scripts/package-skill.mjs \
-  --output /Users/blakexu/.codex/tmp/skin-studio-verification-20260718-1410/repo/output/heige-codex-skin-studio.skill \
+  --output $HOME/.codex/tmp/skin-studio-verification-20260718-1410/repo/output/heige-codex-skin-studio.skill \
   --source-date-epoch 1704067200
 node scripts/update-release-hash.mjs \
   --artifact output/heige-codex-skin-studio.skill \

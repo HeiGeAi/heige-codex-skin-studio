@@ -22,7 +22,7 @@
 8. 普通用户可以只导入一张图片；完整主题可以提供主背景、侧栏纹理、Logo 和拍立得装饰。
 9. Codex Skill 可以调用当前环境可用的 image 生图／改图能力生成完整主题包，本地引擎本身不内置第三方 AI API，也不要求额外 API Key。
 10. 用户提供的 Miku 实机截图作为 README 首屏预览图。
-11. `/Users/blakexu/Downloads/export (8)` 中的 8 张 4K 概念图只作为 README 主题灵感图库，不作为可安装背景，不进入分发 Skill。
+11. `$HOME/Downloads/export (8)` 中的 8 张 4K 概念图只作为 README 主题灵感图库，不作为可安装背景，不进入分发 Skill。
 
 ## 三、非目标
 
@@ -235,7 +235,7 @@ polaroid.png
 README 首屏使用用户本轮提供的 Miku 实机截图：
 
 ```text
-/var/folders/bn/k96c656d2x56zwyld3hrs2gw0000gn/T/codex-clipboard-bf759870-7064-4d0f-85cd-cdb2a7dc8801.png
+$TMPDIR/theme-source.png
 ```
 
 仓库内目标路径为：
@@ -244,7 +244,7 @@ README 首屏使用用户本轮提供的 Miku 实机截图：
 docs/images/heige-codex-skin-studio-miku-preview.png
 ```
 
-`/Users/blakexu/Downloads/export (8)` 中的 8 张 4K 图会生成适合 GitHub README 的压缩预览版本，并放入 `docs/images/gallery/`。原始 4K 文件不复制进 Git 仓库，避免仓库无意义膨胀。README 明确标记这些图片为“主题灵感预览”，不承诺当前 Release 已包含对应 IP 的可安装素材。
+`$HOME/Downloads/export (8)` 中的 8 张 4K 图会生成适合 GitHub README 的压缩预览版本，并放入 `docs/images/gallery/`。原始 4K 文件不复制进 Git 仓库，避免仓库无意义膨胀。README 明确标记这些图片为“主题灵感预览”，不承诺当前 Release 已包含对应 IP 的可安装素材。
 
 ## 九、错误处理
 

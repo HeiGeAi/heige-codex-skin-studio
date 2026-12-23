@@ -14,23 +14,23 @@
 
 ## File map
 
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/src/constants.mjs`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/src/codex-app.mjs`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/src/state-store.mjs`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/src/operation-lock.mjs`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/scripts/package-skill.command`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/test/codex-app.test.mjs`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/test/product-identity.test.mjs`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/test/state-store.test.mjs`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/test/operation-lock.test.mjs`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/test/skill-package.test.mjs`
+- Modify: `./src/constants.mjs`
+- Modify: `./src/codex-app.mjs`
+- Create: `./src/state-store.mjs`
+- Create: `./src/operation-lock.mjs`
+- Modify: `./scripts/package-skill.command`
+- Modify: `./test/codex-app.test.mjs`
+- Modify: `./test/product-identity.test.mjs`
+- Create: `./test/state-store.test.mjs`
+- Create: `./test/operation-lock.test.mjs`
+- Modify: `./test/skill-package.test.mjs`
 
 ## Task 0: Stop the baseline test from rewriting the tracked package
 
 **Files:**
 
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/scripts/package-skill.command`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/test/skill-package.test.mjs`
+- Modify: `./scripts/package-skill.command`
+- Modify: `./test/skill-package.test.mjs`
 
 - [ ] **Step 1: Write the failing no-side-effect assertion**
 
@@ -91,8 +91,8 @@ git commit -m "test(package): isolate smoke-test output"
 
 **Files:**
 
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/src/codex-app.mjs`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/test/codex-app.test.mjs`
+- Modify: `./src/codex-app.mjs`
+- Modify: `./test/codex-app.test.mjs`
 
 - [ ] **Step 1: Write the failing tests**
 
@@ -134,7 +134,7 @@ test("parser accepts an actual ps row for the current process", async () => {
 - [ ] **Step 2: Verify RED**
 
 ```bash
-cd "/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio"
+cd "$(git rev-parse --show-toplevel)"
 node --test test/codex-app.test.mjs
 ```
 
@@ -194,7 +194,7 @@ export function sameProcessIdentity(left, right) {
 - [ ] **Step 4: Verify GREEN**
 
 ```bash
-cd "/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio"
+cd "$(git rev-parse --show-toplevel)"
 node --test test/codex-app.test.mjs
 ```
 
@@ -211,10 +211,10 @@ git commit -m "feat(runtime): unify Codex app and process resolution"
 
 **Files:**
 
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/src/constants.mjs`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/src/state-store.mjs`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/test/state-store.test.mjs`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/test/product-identity.test.mjs`
+- Modify: `./src/constants.mjs`
+- Create: `./src/state-store.mjs`
+- Create: `./test/state-store.test.mjs`
+- Modify: `./test/product-identity.test.mjs`
 
 - [ ] **Step 1: Write failing state tests**
 
@@ -347,8 +347,8 @@ git commit -m "feat(state): add versioned fail-closed persistence"
 
 **Files:**
 
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/src/operation-lock.mjs`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/test/operation-lock.test.mjs`
+- Create: `./src/operation-lock.mjs`
+- Create: `./test/operation-lock.test.mjs`
 
 - [ ] **Step 1: Write failing lock tests**
 
@@ -422,7 +422,7 @@ git commit -m "feat(runtime): add fail-closed operation locking"
 ## Plan 1 completion gate
 
 ```bash
-cd "/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio"
+cd "$(git rev-parse --show-toplevel)"
 npm test
 git status --short
 ```

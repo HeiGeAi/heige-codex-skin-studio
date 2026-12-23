@@ -1276,14 +1276,14 @@ node --test test/readme-assets.test.mjs
 Check the compressor preference files, then keep every source unchanged. For each source, copy to a temporary PNG, resize the copy to a maximum width of 1600 with `sips -Z 1600`, and run:
 
 ```bash
-npx -y bun /Users/blakexu/.agents/skills/baoyu-compress-image/scripts/main.ts <temporary-png> --output <repo-output.webp> --format webp --quality 78 --keep
+npx -y bun $HOME/.agents/skills/baoyu-compress-image/scripts/main.ts <temporary-png> --output <repo-output.webp> --format webp --quality 78 --keep
 ```
 
 Sources:
 
 ```text
-/var/folders/bn/k96c656d2x56zwyld3hrs2gw0000gn/T/codex-clipboard-bf759870-7064-4d0f-85cd-cdb2a7dc8801.png
-/Users/blakexu/Downloads/export (8)/*.png
+$TMPDIR/theme-source.png
+$HOME/Downloads/export (8)/*.png
 ```
 
 Verify all nine outputs are non-empty, render correctly, and stay below 2 MiB each.

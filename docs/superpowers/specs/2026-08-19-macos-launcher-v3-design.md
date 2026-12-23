@@ -33,7 +33,7 @@
 5. 用户状态 `dalao-dianyan` 与 `persistenceEnabled:false` 均保留。
 6. 官方 Codex 签名仍有效，`app.asar` 摘要在安装前后均为 `8fba32f8baa6d984b0f0f4149d3da46221e3adb3b52836f85fe65e31e655a8c0`。
 
-覆盖安装前现场发现旧状态目录存在 `LOCK_CHAIN_CORRUPT`：锁文件实际 device 为 `16777233`，successor 仍绑定旧 device `16777231`。在证明相关 PID 已死亡、无 controller、无 helper、无 `9341` listener 后，已把完整状态目录移动到 `/Users/blakexu/Library/Application Support/HeiGeCodexSkinStudio.corrupt-lock-backup-20260819T154510Z`，创建新的 `0700` 状态目录，并只恢复通过严格 schema 校验的 `state.json`。这个真实故障将作为 `5.5.4` 启动器恢复能力的回归场景。
+覆盖安装前现场发现旧状态目录存在 `LOCK_CHAIN_CORRUPT`：锁文件实际 device 为 `16777233`，successor 仍绑定旧 device `16777231`。在证明相关 PID 已死亡、无 controller、无 helper、无 `9341` listener 后，已把完整状态目录移动到 `$HOME/Library/Application Support/HeiGeCodexSkinStudio.corrupt-lock-backup-20260819T154510Z`，创建新的 `0700` 状态目录，并只恢复通过严格 schema 校验的 `state.json`。这个真实故障将作为 `5.5.4` 启动器恢复能力的回归场景。
 
 ## 2．当前决策快照
 

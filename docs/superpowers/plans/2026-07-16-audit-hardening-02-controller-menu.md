@@ -16,48 +16,48 @@
 
 ## File map
 
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/src/control-server.mjs`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/src/macos-launch-agent.mjs`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/src/controller.mjs`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/src/studio-logger.mjs`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/src/lifecycle-helper.mjs`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/src/macos-launcher.mjs`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/src/skin-menu.mjs`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/src/injector.mjs`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/src/cli.mjs`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/package.json`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/package-lock.json`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/scripts/lib/run-cli.zsh`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/scripts/lib/launch-codex.zsh`
-- Delete: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/scripts/lib/skin-watchdog.zsh`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/scripts/enable-skin.command`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/scripts/resume.command`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/scripts/apply.command`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/scripts/customize.command`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/scripts/install.command`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/scripts/pause.command`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/scripts/restore.command`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/scripts/enable-persist.command`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/scripts/disable-persist.command`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/skill/heige-codex-skin-studio/SKILL.md`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/test/control-server.test.mjs`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/test/macos-launch-agent.test.mjs`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/test/macos-launch-agent.integration.test.mjs`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/test/controller.test.mjs`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/test/studio-logger.test.mjs`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/test/helpers/menu-window.mjs`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/test/skin-menu.dom.test.mjs`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/test/scripts.test.mjs`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/test/macos-launcher.test.mjs`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/test/cli.test.mjs`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/test/injector.test.mjs`
+- Create: `./src/control-server.mjs`
+- Create: `./src/macos-launch-agent.mjs`
+- Create: `./src/controller.mjs`
+- Create: `./src/studio-logger.mjs`
+- Create: `./src/lifecycle-helper.mjs`
+- Create: `./src/macos-launcher.mjs`
+- Modify: `./src/skin-menu.mjs`
+- Modify: `./src/injector.mjs`
+- Modify: `./src/cli.mjs`
+- Modify: `./package.json`
+- Create: `./package-lock.json`
+- Create: `./scripts/lib/run-cli.zsh`
+- Modify: `./scripts/lib/launch-codex.zsh`
+- Delete: `./scripts/lib/skin-watchdog.zsh`
+- Create: `./scripts/enable-skin.command`
+- Create: `./scripts/resume.command`
+- Modify: `./scripts/apply.command`
+- Modify: `./scripts/customize.command`
+- Modify: `./scripts/install.command`
+- Modify: `./scripts/pause.command`
+- Modify: `./scripts/restore.command`
+- Modify: `./scripts/enable-persist.command`
+- Modify: `./scripts/disable-persist.command`
+- Modify: `./skill/heige-codex-skin-studio/SKILL.md`
+- Create: `./test/control-server.test.mjs`
+- Create: `./test/macos-launch-agent.test.mjs`
+- Create: `./test/macos-launch-agent.integration.test.mjs`
+- Create: `./test/controller.test.mjs`
+- Create: `./test/studio-logger.test.mjs`
+- Create: `./test/helpers/menu-window.mjs`
+- Create: `./test/skin-menu.dom.test.mjs`
+- Create: `./test/scripts.test.mjs`
+- Create: `./test/macos-launcher.test.mjs`
+- Modify: `./test/cli.test.mjs`
+- Modify: `./test/injector.test.mjs`
 
 ## Task 1: Build the authenticated loopback control endpoint
 
 **Files:**
 
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/src/control-server.mjs`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/test/control-server.test.mjs`
+- Create: `./src/control-server.mjs`
+- Create: `./test/control-server.test.mjs`
 
 - [ ] **Step 1: Write the failing protocol tests**
 
@@ -113,7 +113,7 @@ test("a compensated backend failure returns safe authoritative state", async (t)
 - [ ] **Step 2: Verify RED**
 
 ```bash
-cd "/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio"
+cd "$(git rev-parse --show-toplevel)"
 node --test test/control-server.test.mjs
 ```
 
@@ -164,9 +164,9 @@ git commit -m "feat(controller): add authenticated persistence control channel"
 
 **Files:**
 
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/src/macos-launch-agent.mjs`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/test/macos-launch-agent.test.mjs`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/test/macos-launch-agent.integration.test.mjs`
+- Create: `./src/macos-launch-agent.mjs`
+- Create: `./test/macos-launch-agent.test.mjs`
+- Create: `./test/macos-launch-agent.integration.test.mjs`
 
 - [ ] **Step 1: Write failing unit and isolation tests**
 
@@ -246,10 +246,10 @@ git commit -m "feat(macos): add isolated controller LaunchAgent adapter"
 
 **Files:**
 
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/src/controller.mjs`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/src/studio-logger.mjs`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/test/controller.test.mjs`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/test/studio-logger.test.mjs`
+- Create: `./src/controller.mjs`
+- Create: `./src/studio-logger.mjs`
+- Create: `./test/controller.test.mjs`
+- Create: `./test/studio-logger.test.mjs`
 
 - [ ] **Step 1: Write failing session and self-unregister tests**
 
@@ -380,13 +380,13 @@ git commit -m "feat(controller): add persistent session state machine"
 
 **Files:**
 
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/package.json`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/package-lock.json`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/src/skin-menu.mjs`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/src/injector.mjs`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/test/helpers/menu-window.mjs`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/test/skin-menu.dom.test.mjs`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/test/injector.test.mjs`
+- Modify: `./package.json`
+- Create: `./package-lock.json`
+- Modify: `./src/skin-menu.mjs`
+- Modify: `./src/injector.mjs`
+- Create: `./test/helpers/menu-window.mjs`
+- Create: `./test/skin-menu.dom.test.mjs`
+- Modify: `./test/injector.test.mjs`
 
 - [ ] **Step 1: Pin the DOM harness and write failing behavior tests**
 
@@ -480,21 +480,21 @@ git commit -m "feat(menu): add confirmed persistence switch and recovery guidanc
 
 **Files:**
 
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/src/cli.mjs`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/src/lifecycle-helper.mjs`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/scripts/lib/run-cli.zsh`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/scripts/lib/launch-codex.zsh`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/scripts/enable-skin.command`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/scripts/resume.command`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/scripts/apply.command`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/scripts/customize.command`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/scripts/pause.command`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/scripts/restore.command`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/scripts/enable-persist.command`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/scripts/disable-persist.command`
-- Delete: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/scripts/lib/skin-watchdog.zsh`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/test/cli.test.mjs`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/test/scripts.test.mjs`
+- Modify: `./src/cli.mjs`
+- Create: `./src/lifecycle-helper.mjs`
+- Create: `./scripts/lib/run-cli.zsh`
+- Modify: `./scripts/lib/launch-codex.zsh`
+- Create: `./scripts/enable-skin.command`
+- Create: `./scripts/resume.command`
+- Modify: `./scripts/apply.command`
+- Modify: `./scripts/customize.command`
+- Modify: `./scripts/pause.command`
+- Modify: `./scripts/restore.command`
+- Modify: `./scripts/enable-persist.command`
+- Modify: `./scripts/disable-persist.command`
+- Delete: `./scripts/lib/skin-watchdog.zsh`
+- Modify: `./test/cli.test.mjs`
+- Create: `./test/scripts.test.mjs`
 
 - [ ] **Step 1: Write failing command-contract tests**
 
@@ -585,11 +585,11 @@ git commit -m "feat(cli): separate apply enable pause resume and restore flows"
 
 **Files:**
 
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/src/macos-launcher.mjs`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/scripts/install.command`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/skill/heige-codex-skin-studio/SKILL.md`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/test/macos-launcher.test.mjs`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/test/scripts.test.mjs`
+- Create: `./src/macos-launcher.mjs`
+- Modify: `./scripts/install.command`
+- Modify: `./skill/heige-codex-skin-studio/SKILL.md`
+- Create: `./test/macos-launcher.test.mjs`
+- Modify: `./test/scripts.test.mjs`
 
 - [ ] **Step 1: Write failing launcher and intent tests**
 
@@ -619,7 +619,7 @@ Expected: FAIL because there is no generated user app or re-enable intent contra
 
 - [ ] **Step 3: Implement the generated local bundle**
 
-`installMacosLauncher({ home, installRoot })` creates `/Users/blakexu/Applications/HeiGe 皮肤启动器.app` on the current audited Mac, and the equivalent `join(home, "Applications", "HeiGe 皮肤启动器.app")` for any other user. It contains `Contents/Info.plist` and one mode-`0755` executable at `Contents/MacOS/HeiGe Skin Launcher`. Its bundle ID is `com.heige.codex-skin-launcher`. The executable uses an absolute stable-install path and `exec`s only `scripts/enable-skin.command`; it contains no duplicate engine, downloaded code, admin request, or mutable environment interpolation. Validate the installed entrypoint before atomically replacing an older generated bundle.
+`installMacosLauncher({ home, installRoot })` creates `$HOME/Applications/HeiGe 皮肤启动器.app` on the current audited Mac, and the equivalent `join(home, "Applications", "HeiGe 皮肤启动器.app")` for any other user. It contains `Contents/Info.plist` and one mode-`0755` executable at `Contents/MacOS/HeiGe Skin Launcher`. Its bundle ID is `com.heige.codex-skin-launcher`. The executable uses an absolute stable-install path and `exec`s only `scripts/enable-skin.command`; it contains no duplicate engine, downloaded code, admin request, or mutable environment interpolation. Validate the installed entrypoint before atomically replacing an older generated bundle.
 
 The installer prints the Finder-visible absolute path. The Skill tells the user that Codex will normally restart before invoking the detached helper, recognizes the four approved re-enable phrasings, and keeps `status` and `doctor` read-only.
 
@@ -641,7 +641,7 @@ git commit -m "feat(macos): add local re-enable launcher"
 ## Plan 2 completion gate
 
 ```bash
-cd "/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio"
+cd "$(git rev-parse --show-toplevel)"
 npm test
 for file in scripts/*.command scripts/lib/*.zsh; do /bin/zsh -n "$file"; done
 HEIGE_RUN_LAUNCHD_INTEGRATION=1 node --test test/macos-launch-agent.integration.test.mjs

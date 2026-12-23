@@ -14,41 +14,41 @@
 
 ## File map
 
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/src/target-classifier.mjs`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/src/resource-limits.mjs`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/src/image-metadata.mjs`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/src/pet-installer.mjs`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/src/cdp-client.mjs`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/src/injector.mjs`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/src/skin-menu.mjs`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/src/theme-schema.mjs`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/src/theme-store.mjs`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/src/controller.mjs`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/src/cli.mjs`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/scripts/install-pet.command`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/custom-pet/install.command`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/test/target-classifier.test.mjs`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/test/image-metadata.test.mjs`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/test/resource-limits.test.mjs`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/test/pet-installer.test.mjs`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/test/cdp-client.test.mjs`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/test/injector.test.mjs`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/test/skin-menu.dom.test.mjs`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/test/theme-schema.test.mjs`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/test/theme-store.test.mjs`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/test/controller.test.mjs`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/test/custom-pet.test.mjs`
+- Create: `./src/target-classifier.mjs`
+- Create: `./src/resource-limits.mjs`
+- Create: `./src/image-metadata.mjs`
+- Create: `./src/pet-installer.mjs`
+- Modify: `./src/cdp-client.mjs`
+- Modify: `./src/injector.mjs`
+- Modify: `./src/skin-menu.mjs`
+- Modify: `./src/theme-schema.mjs`
+- Modify: `./src/theme-store.mjs`
+- Modify: `./src/controller.mjs`
+- Modify: `./src/cli.mjs`
+- Modify: `./scripts/install-pet.command`
+- Modify: `./custom-pet/install.command`
+- Create: `./test/target-classifier.test.mjs`
+- Create: `./test/image-metadata.test.mjs`
+- Create: `./test/resource-limits.test.mjs`
+- Create: `./test/pet-installer.test.mjs`
+- Modify: `./test/cdp-client.test.mjs`
+- Modify: `./test/injector.test.mjs`
+- Modify: `./test/skin-menu.dom.test.mjs`
+- Modify: `./test/theme-schema.test.mjs`
+- Modify: `./test/theme-store.test.mjs`
+- Modify: `./test/controller.test.mjs`
+- Modify: `./test/custom-pet.test.mjs`
 
 ## Task 1: Classify targets strictly and return truthful per-target results
 
 **Files:**
 
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/src/target-classifier.mjs`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/src/cdp-client.mjs`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/src/injector.mjs`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/test/target-classifier.test.mjs`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/test/cdp-client.test.mjs`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/test/injector.test.mjs`
+- Create: `./src/target-classifier.mjs`
+- Modify: `./src/cdp-client.mjs`
+- Modify: `./src/injector.mjs`
+- Create: `./test/target-classifier.test.mjs`
+- Modify: `./test/cdp-client.test.mjs`
+- Modify: `./test/injector.test.mjs`
 
 - [ ] **Step 1: Write failing classification and false-success tests**
 
@@ -82,7 +82,7 @@ test("status fails when no main renderer can be read", async () => {
 - [ ] **Step 2: Verify RED**
 
 ```bash
-cd "/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio"
+cd "$(git rev-parse --show-toplevel)"
 node --test test/target-classifier.test.mjs test/injector.test.mjs
 ```
 
@@ -135,10 +135,10 @@ git commit -m "fix(injector): classify Codex targets and reject false success"
 
 **Files:**
 
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/src/skin-menu.mjs`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/src/injector.mjs`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/test/skin-menu.dom.test.mjs`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/test/injector.test.mjs`
+- Modify: `./src/skin-menu.mjs`
+- Modify: `./src/injector.mjs`
+- Modify: `./test/skin-menu.dom.test.mjs`
+- Modify: `./test/injector.test.mjs`
 
 - [ ] **Step 1: Write failing reinjection and stale-async tests**
 
@@ -211,12 +211,12 @@ git commit -m "fix(menu): dispose stale generations and async work"
 
 **Files:**
 
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/src/skin-menu.mjs`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/src/injector.mjs`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/src/controller.mjs`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/test/skin-menu.dom.test.mjs`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/test/injector.test.mjs`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/test/controller.test.mjs`
+- Modify: `./src/skin-menu.mjs`
+- Modify: `./src/injector.mjs`
+- Modify: `./src/controller.mjs`
+- Modify: `./test/skin-menu.dom.test.mjs`
+- Modify: `./test/injector.test.mjs`
+- Modify: `./test/controller.test.mjs`
 
 - [ ] **Step 1: Write failing two-window and selective-repair tests**
 
@@ -285,18 +285,18 @@ git commit -m "feat(menu): synchronize renderers and repair drift selectively"
 
 **Files:**
 
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/src/resource-limits.mjs`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/src/image-metadata.mjs`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/src/theme-schema.mjs`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/src/theme-store.mjs`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/src/injector.mjs`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/src/skin-menu.mjs`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/test/image-metadata.test.mjs`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/test/resource-limits.test.mjs`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/test/theme-schema.test.mjs`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/test/theme-store.test.mjs`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/test/injector.test.mjs`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/test/skin-menu.dom.test.mjs`
+- Create: `./src/resource-limits.mjs`
+- Create: `./src/image-metadata.mjs`
+- Modify: `./src/theme-schema.mjs`
+- Modify: `./src/theme-store.mjs`
+- Modify: `./src/injector.mjs`
+- Modify: `./src/skin-menu.mjs`
+- Create: `./test/image-metadata.test.mjs`
+- Create: `./test/resource-limits.test.mjs`
+- Modify: `./test/theme-schema.test.mjs`
+- Modify: `./test/theme-store.test.mjs`
+- Modify: `./test/injector.test.mjs`
+- Modify: `./test/skin-menu.dom.test.mjs`
 
 - [ ] **Step 1: Write failing boundary tests**
 
@@ -380,12 +380,12 @@ git commit -m "fix(resources): bound manifests images menus and uploads"
 
 **Files:**
 
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/src/pet-installer.mjs`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/src/cli.mjs`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/scripts/install-pet.command`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/custom-pet/install.command`
-- Create: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/test/pet-installer.test.mjs`
-- Modify: `/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio/test/custom-pet.test.mjs`
+- Create: `./src/pet-installer.mjs`
+- Modify: `./src/cli.mjs`
+- Modify: `./scripts/install-pet.command`
+- Modify: `./custom-pet/install.command`
+- Create: `./test/pet-installer.test.mjs`
+- Modify: `./test/custom-pet.test.mjs`
 
 - [ ] **Step 1: Write failing config-shape tests**
 
@@ -441,7 +441,7 @@ git commit -m "fix(pet): verify installation before reporting success"
 ## Plan 3 completion gate
 
 ```bash
-cd "/Users/blakexu/Documents/开源项目/repos/heige-codex-skin-studio"
+cd "$(git rev-parse --show-toplevel)"
 npm test
 git status --short
 ```

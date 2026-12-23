@@ -557,7 +557,7 @@ Expected：0 failures。
 必须固定已验证的 Node 22，避免 Node 25 产生不同压缩字节：
 
 ```bash
-HEIGE_NODE=/Users/blakexu/.local/bin/node \
+HEIGE_NODE=$HOME/.local/bin/node \
 HEIGE_ALLOW_TRACKED_PACKAGE_OUTPUT=1 \
 /bin/zsh scripts/package-skill.command \
   "$PWD/output/heige-codex-skin-studio.skill" \
@@ -588,8 +588,8 @@ git commit -m "build: package macOS launcher 5.5.4"
 
 **Files:**
 
-- Modify only through installer: `/Users/blakexu/.codex/heige-codex-skin-studio`
-- Modify only through installer: `/Users/blakexu/Applications/HeiGe 皮肤启动器.app`
+- Modify only through installer: `$HOME/.codex/heige-codex-skin-studio`
+- Modify only through installer: `$HOME/Applications/HeiGe 皮肤启动器.app`
 - Read-only verify: `/Applications/ChatGPT.app`
 
 - [ ] **Step 1：冻结安装前证据**
@@ -634,8 +634,8 @@ Expected：当前原生 Codex 的旧 PID 正常退出，新 Codex 带 `--remote-
 Run：
 
 ```bash
-/Users/blakexu/.codex/heige-codex-skin-studio/scripts/lib/run-cli.zsh doctor --port 9341
-/Users/blakexu/.codex/heige-codex-skin-studio/scripts/lib/run-cli.zsh status --port 9341
+$HOME/.codex/heige-codex-skin-studio/scripts/lib/run-cli.zsh doctor --port 9341
+$HOME/.codex/heige-codex-skin-studio/scripts/lib/run-cli.zsh status --port 9341
 ```
 
 Expected：`processHasDebugFlag:true`、`portOpen:true`、renderer 状态均 `installed:true`、`mode:"active"`、主题为安装前 `lastNonNativeThemeId`、失败数组为空、菜单存在、`persistenceEnabled:false` 保持不变。
