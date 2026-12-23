@@ -48,6 +48,8 @@ npm run sync -- --check
 
 ## 审查与合并
 
+macOS 检查默认使用 Apple 芯片。若 GitHub 提示 ARM64 机器容量不足，维护者可在 Actions → CI → Run workflow 选择对应分支，勾选 `use_macos_intel`，在同为 macOS 15 的 Intel 机器上运行相同测试。请在验收记录里注明实际架构。拉取请求仍默认使用 Apple 芯片。
+
 - 维护者会核对：`npm test` 全绿，资产表一致，文档口径与代码一致，`.skill` 产物的确定性构建哈希一致。
 - 合并前 CI 必须全绿，包括 Windows 与 macOS 两个专属任务。
 - 如果 PR 的方向与项目当前形态偏离，或范围过大无法安全审查，会关闭并说明原因，欢迎拆成聚焦的小 PR 重开。

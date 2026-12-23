@@ -294,6 +294,20 @@ function MARKER_FOR_TEST(digest) {
   return `<!-- heige-package-sha256 --> Package SHA-256: ${digest}`;
 }
 
+test("macOS 15 defaults to Arm and permits Intel only for an explicit manual run", async () => {
+  const workflow = await readFile(new URL("../.github/workflows/ci.yml", import.meta.url), "utf8");
+  const dispatch = workflow.split("  workflow_dispatch:\n")[1]?.split("\n\n")[0] ?? "";
+  assert.match(dispatch, /inputs:\n      use_macos_intel:\n/);
+  assert.match(dispatch, /type: boolean\n        default: false/);
+  const job = workflow.split("\n  macos:\n")[1]?.split("\n  windows:")[0] ?? "";
+  assert.equal(
+    job.match(/^    runs-on: (.+)$/m)?.[1],
+    "${{ github.event_name == 'workflow_dispatch' && inputs.use_macos_intel && 'macos-15-intel' || 'macos-15' }}",
+  );
+  assert.match(job, /HEIGE_RUN_LAUNCHD_INTEGRATION: "1"/);
+  assert.match(job, /node --test test\/macos-launch-agent\.integration\.test\.mjs/);
+});
+
 test("CI has independent Node macOS Windows and package gates", async () => {
   const workflow = await readFile(new URL("../.github/workflows/ci.yml", import.meta.url), "utf8");
   assert.match(workflow, /^on:\s*$/m);
@@ -343,7 +357,7 @@ test("CI has independent Node macOS Windows and package gates", async () => {
     4,
   );
   assert.equal((workflow.match(/node-version: "22\.22\.3"/g) ?? []).length, 4);
-  for (const runner of ["ubuntu-24.04", "macos-15", "windows-2025"]) {
+  for (const runner of ["ubuntu-24.04", "windows-2025"]) {
     assert.match(workflow, new RegExp(`runs-on: ${runner.replace(".", "\\.")}`));
   }
   assert.ok((workflow.match(/git status --porcelain/g) ?? []).length >= 4);
