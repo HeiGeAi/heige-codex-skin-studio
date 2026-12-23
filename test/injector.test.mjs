@@ -3,6 +3,7 @@ import { mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
+import { Window } from "happy-dom";
 
 import {
   applySkin,
@@ -88,6 +89,33 @@ test("applies the skin to the main window only, never the pet overlay", async ()
   assert.match(FakeSession.expressions[0], /heige-codex-skin-style/);
   assert.match(FakeSession.expressions[0], /data:image\/png;base64/);
   assert.deepEqual(FakeSession.commands, ["Page.bringToFront"]);
+});
+
+test("restoring a dark custom image sets native control colors and returning to native clears its preview", async (t) => {
+  const window = new Window({ url: "app://-/index.html" });
+  t.after(() => window.happyDOM.close());
+  const { loaded, deps } = await fixture();
+  const custom = {
+    name: "Night lake",
+    dataUrl: "data:image/png;base64," + png(1, 1).toString("base64"),
+    colors: { accent: "#040506", secondary: "#ab3456", surface: "#141828", text: "#ededed" },
+  };
+  window.localStorage.setItem("heigeCodexCustomTheme", JSON.stringify(custom));
+  window.localStorage.setItem("heigeCodexSkinSelected", "custom-upload");
+  const props = { loadedTheme: loaded, activeId: null, preferStored: true, port: 9341, deps };
+  await applySkin(props);
+  window.eval(FakeSession.expressions.at(-1));
+  const style = window.document.querySelector("#heige-codex-skin-style");
+  const hero = window.document.querySelector('[data-heige-role="current-theme-hero"]');
+  assert.match(hero.textContent, /Night lake/);
+  assert.match(style.textContent, /color-scheme: dark !important/);
+  assert.match(style.textContent, /--heige-accent: #040506/);
+  assert.match(style.textContent, /--heige-secondary: #ab3456/);
+  window.__heigeCodexSkin.clearTheme();
+  assert.equal(style.textContent, "");
+  assert.match(hero.textContent, /原生 Codex/);
+  assert.doesNotMatch(hero.style.backgroundImage, /data:image/);
+  assert.ok(window.localStorage.getItem("heigeCodexCustomTheme"));
 });
 
 test("keeps waiting when only the pet overlay renderer exists", async () => {

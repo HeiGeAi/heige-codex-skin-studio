@@ -4,7 +4,7 @@
   "name": "原神 · 晨曦",
   "hero": "hero.webp",
   "appearance": "light",
-  "previewFocus": { "x": 50, "y": 24 },
+  "previewFocus": { "x": 77, "y": 24 },
   "colors": {
     "accent": "#5b7fd6",
     "secondary": "#e0aa3e",

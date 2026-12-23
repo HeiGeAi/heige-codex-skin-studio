@@ -52,9 +52,12 @@ test("uses the approved package identity without ASAR runtime modules", async ()
   ]);
 
   assert.equal(packageJson.name, "heige-codex-skin-studio");
-  assert.equal(packageJson.version, "5.5.18");
-  assert.equal(packageLock.version, "5.5.18");
-  assert.equal(packageLock.packages?.[""]?.version, "5.5.18");
+  assert.equal(packageJson.version, "5.6.0");
+  assert.equal(packageLock.version, packageJson.version);
+  assert.equal(packageLock.packages?.[""]?.version, packageJson.version);
+  const { renderMacosLauncherExecutable, renderMacosLauncherPlist } = await import("../src/macos-launcher.mjs");
+  assert.ok(renderMacosLauncherPlist("/tmp/studio").includes("<string>" + packageJson.version + "</string>"));
+  assert.ok(renderMacosLauncherExecutable("/tmp/studio/start").includes("'" + packageJson.version + "'"));
   assert.doesNotMatch(readme, /v\d+\.\d+\.\d+\s+for Windows/i);
   assert.match(readme, /releases\/latest/);
   assert.equal(packageJson.type, "module");

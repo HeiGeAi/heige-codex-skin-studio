@@ -44,6 +44,28 @@ async function fakeApp(home, { relativeNode = "Contents/Resources/cua_node/bin/n
   return appPath;
 }
 
+test("failed installers point to their own CLI even when the target directory is absent", async (t) => {
+  const home = await realpath(await mkdtemp(join(tmpdir(), "皮肤 诊断-")));
+  t.after(() => rm(home, { recursive: true, force: true }));
+  const node = join(home, "fake node");
+  await writeFile(node, '#!/bin/zsh\nif [[ $1 == --version ]]; then echo v22.0.0; exit 0; fi\nexit 77\n', { mode: 0o755 });
+  await mkdir(join(home, "scripts"));
+  const entry = join(home, "scripts", "install.command");
+  for (const [prefix, source] of [["", home], ["skill/heige-codex-skin-studio", join(home, "payload")]]) {
+    await writeFile(entry, await readFile(join(repositoryRoot, prefix, "scripts", "install.command")));
+    await assert.rejects(run("/bin/zsh", [entry], {
+      env: { HOME: home, PATH: "/usr/bin:/bin", HEIGE_NODE: node, HEIGE_SKIP_APPLY: "1" },
+    }), (error) => {
+      assert.equal(error.code, 77);
+      for (const command of ["doctor", "status"]) {
+        assert.ok(error.stderr.includes("'" + node + "' '" + join(source, "src", "cli.mjs") + "' " + command));
+      }
+      assert.doesNotMatch(error.stderr, /\.codex\/heige-codex-skin-studio/);
+      return true;
+    });
+  }
+});
+
 test("the Finder launcher wrapper preserves failures and passes alert text only through argv", async () => {
   const [source, info] = await Promise.all([
     readFile(launcherWrapperPath, "utf8"),

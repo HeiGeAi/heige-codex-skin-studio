@@ -336,6 +336,40 @@ test("runtime diagnostics reads version, process flag, and port state", async ()
   assert.match(classifyInjection(diag), /^ok/);
 });
 
+test("doctor distinguishes a loopback HTTP service from a usable debugging endpoint", async () => {
+  const exec = async () => ({ stdout: "/Applications/ChatGPT.app/Contents/MacOS/ChatGPT --remote-debugging-port=9341" });
+  for (const response of [
+    new Response("<html>other service</html>"),
+    new Response("not here", { status: 404 }),
+    Response.json({ Browser: { private: "unrelated-data" } }),
+    Response.json({ Browser: "unrelated-data\ninjected text" }),
+    Response.json({ Browser: "Chrome/150.0", padding: "x".repeat(1024 * 1024) }),
+  ]) {
+    let redirect;
+    const diag = await runtimeDiagnostics({
+      platform: "darwin", exec,
+      fetchImpl: async (_url, options) => { redirect = options.redirect; return response; },
+    });
+    assert.match(classifyInjection(diag), /^port-not-cdp/);
+    assert.equal(redirect, "error");
+    assert.equal(diag.portOpen, true);
+    assert.equal(diag.portBrowser, null);
+  }
+});
+
+test("doctor never attributes a different port or an unrelated browser to the host", async () => {
+  const run = async (args) => runtimeDiagnostics({
+    platform: "darwin",
+    port: 9341,
+    exec: async () => ({ stdout: "/Applications/ChatGPT.app/Contents/MacOS/ChatGPT " + args }),
+    fetchImpl: async () => Response.json({ Browser: "Chrome/150.0" }),
+  });
+  assert.match(classifyInjection(await run("--remote-debugging-port=93410")), /^port-mismatch/);
+  assert.match(classifyInjection(await run("--remote-debugging-port 9341")), /^ok/);
+  assert.match(classifyInjection(await run("")), /^port-unverified/);
+  assert.match(classifyInjection({ portOpen: true, portBrowser: "Chrome/150.0", processRunning: false }), /^port-unverified/);
+});
+
 test("runtime diagnostics classifies the three failure shapes", async () => {
   const base = { appVersion: null, portOpen: false, portBrowser: null };
   assert.match(

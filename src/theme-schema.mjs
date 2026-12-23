@@ -187,6 +187,39 @@ export function validateThemeManifest(input) {
   };
 }
 
+export function renderNativeTheme(input) {
+  return nativePalette(validateThemeManifest(input)).code;
+}
+
+// Also serialized into the offline preview. Keep this function self-contained.
+export function nativePalette({ appearance, colors }) {
+  if (![colors.accent, colors.surface, colors.text].every((value) =>
+    typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value))) throw new Error("缺少有效的六位主题色");
+  // For system themes use the same brightness threshold as the image picker.
+  const [r, g, b] = colors.surface.slice(1).match(/../g).map((pair) => Number.parseInt(pair, 16));
+  const dark = appearance === "system"
+    ? 0.2126 * r + 0.7152 * g + 0.0722 * b <= 128
+    : appearance === "dark";
+  // Explicit fields only. Names, image data, paths and copy stay local.
+  const variant = dark ? "dark" : "light";
+  const code = "codex-theme-v1:" + JSON.stringify({
+    codeThemeId: "codex",
+    theme: {
+      accent: colors.accent.toLowerCase(),
+      contrast: dark ? 60 : 45,
+      fonts: { code: null, ui: null },
+      ink: colors.text.toLowerCase(),
+      opaqueWindows: true,
+      semanticColors: dark
+        ? { diffAdded: "#72dba0", diffRemoved: "#ff8c8c", skill: "#c5a4ff" }
+        : { diffAdded: "#146a41", diffRemoved: "#b12837", skill: "#6845ab" },
+      surface: colors.surface.toLowerCase(),
+    },
+    variant,
+  });
+  return { code, variant };
+}
+
 async function resolveAsset(root, realRoot, relative, field) {
   const assetPath = resolve(root, relative);
   if (!isInside(root, assetPath)) {

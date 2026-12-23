@@ -223,6 +223,64 @@ test("theme center traps Tab focus inside the dialog", async (t) => {
   assert.equal(page.document.activeElement, first);
 });
 
+test("offline previews ignore an accidental controller and explain that photos are temporary", async (t) => {
+  const page = await menuWindow({ previewOnly: true, fetch: () => assert.fail("unexpected request") });
+  t.after(() => page.close());
+  assert.ok(page.switch === null, "preview must not expose a launcher switch");
+  assert.equal(page.updateButton.hidden, true);
+  assert.equal(page.saveState.textContent, "离线预览");
+  t.after(installSuccessfulImagePipeline(page, { decodedWidth: 80, decodedHeight: 80 }));
+  await upload(page, { bytes: png(80, 80), name: "test.png" });
+  assert.equal(page.saveState.textContent, "刷新即清空");
+  assert.equal(page.window.localStorage.getItem("heigeCodexCustomTheme"), null);
+  const notice = page.document.querySelector('[data-heige-role="upload-alert"]');
+  assert.equal(notice.dataset.kind, "success");
+  assert.match(notice.textContent, /刷新.*清空/);
+  await page.pickTheme("miku-488137");
+  assert.equal(page.saveState.textContent, "离线预览");
+  await page.pickTheme("custom-upload");
+  assert.equal(page.saveState.textContent, "刷新即清空");
+  page.window.__heigeCodexSkin.clearTheme();
+  assert.equal(page.saveState.textContent, "离线预览");
+});
+
+test("session-only menus never claim a launcher save or offer an unavailable update", async (t) => {
+  const page = await menuWindow({ controller: false, fetch: () => assert.fail("unexpected request") });
+  t.after(() => page.close());
+  assert.equal(page.saveState.dataset.state, "local");
+  assert.equal(page.saveState.textContent, "本次会话");
+  assert.equal(page.updateButton.hidden, true);
+  assert.equal(page.switch, null);
+  assert.equal(page.document.querySelector('[data-heige-role="theme-preview"]').style.backgroundSize, "cover");
+  const restore = installSuccessfulImagePipeline(page, { decodedWidth: 80, decodedHeight: 80 });
+  t.after(restore);
+  await upload(page, { bytes: png(80, 80), name: "local.png" });
+  assert.match(page.saveState.textContent, /本机快捷/);
+  assert.equal(page.document.querySelector('[data-heige-role="upload-alert"]').dataset.kind, "warning");
+  await page.pickTheme("miku-488137");
+  assert.equal(page.saveState.textContent, "本次会话");
+  page.window.__heigeCodexSkin.clearTheme();
+  assert.equal(page.saveState.textContent, "本次会话");
+});
+
+test("if local storage is full, a custom image stays usable without claiming to have saved it", async (t) => {
+  const page = await menuWindow({ controller: false });
+  t.after(() => page.close());
+  const restore = installSuccessfulImagePipeline(page, { decodedWidth: 80, decodedHeight: 80 });
+  t.after(restore);
+  Object.defineProperty(page.window.localStorage, "setItem", {
+    value() { throw new Error("full"); }, configurable: true,
+  });
+  await upload(page, { bytes: png(80, 80), name: "local.png" });
+  assert.equal(page.themeId, "custom-upload");
+  assert.equal(page.saveState.dataset.state, "error");
+  assert.match(page.saveState.textContent, /未保存/);
+  assert.equal(page.document.querySelector('[data-heige-role="upload-alert"]').dataset.kind, "error");
+  await page.pickTheme("miku-488137");
+  await page.pickTheme("custom-upload");
+  assert.match(page.saveState.textContent, /未保存/);
+});
+
 test("theme center renders native upload and built-in preview cards", async (t) => {
   const page = await menuWindow({
     entries: [
@@ -262,11 +320,121 @@ test("theme center renders native upload and built-in preview cards", async (t) 
   assert.equal(triggerPreview.style.backgroundPosition, "66% 31%");
   assert.equal(triggerPreview.style.backgroundSize, "350% auto");
   await page.pickTheme("night-city");
+  assert.equal(triggerPreview.style.backgroundSize, "cover");
   assert.equal(page.currentHero.style.backgroundPosition, "50% 17%");
   const appearanceHelp = page.document.querySelector('[data-heige-role="appearance-help"]');
   assert.equal(appearanceHelp?.parentElement?.dataset.heigeRole, "theme-center-scroll");
   assert.match(appearanceHelp?.textContent ?? "", /字体颜色显示不对/);
-  assert.match(appearanceHelp?.textContent ?? "", /左下角头像👉设置👉外观👉选择 浅色\/深色 主题✅即可/);
+  assert.match(appearanceHelp?.textContent ?? "", /Codex.*设置.*外观.*浅色.*深色/);
+});
+
+const galleryEntries = [
+  { id: "miku-488137", name: "Miku 488137", appearance: "light", css: "html{}" },
+  { id: "genshin-night", name: "原神 · 星夜", appearance: "dark", css: "html{}" },
+  { id: "genshin-dawn", name: "原神 · 晨曦", appearance: "light", css: "html{}" },
+  { id: "my-lake", name: "湖边星夜", appearance: "dark", origin: "user", css: "html{}" },
+];
+
+async function gallery(t, options = {}) {
+  const page = await menuWindow({ entries: galleryEntries, ...options });
+  t.after(() => page.close());
+  await page.openThemeCenter();
+  const search = page.panel.querySelector('input[type="search"]');
+  assert.ok(search?.getAttribute("aria-label"));
+  return {
+    page, search,
+    find(text) {
+      search.value = text;
+      search.dispatchEvent(new page.window.Event("input", { bubbles: true }));
+    },
+    key(key, extra = {}) {
+      search.dispatchEvent(new page.window.KeyboardEvent("keydown", {
+        key, bubbles: true, cancelable: true, ...extra,
+      }));
+    },
+    filter(name) {
+      const button = [...page.panel.querySelectorAll('[data-heige-role="theme-filter"]')]
+        .find((item) => item.textContent === name);
+      button.click();
+      assert.equal(button.getAttribute("aria-pressed"), "true");
+    },
+    visible() {
+      return [...page.panel.querySelectorAll('[data-heige-role="theme-option"]')]
+        .filter((card) => !card.closest("[hidden]")).map((card) => card.dataset.heigeThemeId);
+    },
+  };
+}
+
+test("gallery filters names and IDs without changing the current theme or saving queries", async (t) => {
+  const { page, find, visible, filter, key, search } = await gallery(t);
+  const revision = page.controlRevision;
+  const storage = Object.keys(page.window.localStorage);
+  find("  ＧＥＮＳＨＩＮ night  ");
+  assert.deepEqual(visible(), ["genshin-night"]);
+  find("原神星夜");
+  assert.deepEqual(visible(), ["genshin-night"]);
+  find("星夜");
+  assert.deepEqual(visible(), ["my-lake", "genshin-night"]);
+  filter("我的");
+  assert.deepEqual(visible(), ["my-lake"]);
+  filter("浅色");
+  assert.deepEqual(visible(), []);
+  assert.ok(page.panel.querySelector('[data-heige-role="user-theme-delete"]').closest("[hidden]"));
+  assert.equal(page.panel.querySelector('[data-heige-role="theme-empty"]').hidden, false);
+  page.panel.querySelector('[data-heige-role="theme-reset"]').click();
+  assert.equal(search.value, "");
+  assert.equal(visible().length, 4);
+  assert.equal(page.document.activeElement, search);
+  filter("深色");
+  assert.deepEqual(visible(), ["my-lake", "genshin-night"]);
+  key("Escape");
+  assert.equal(visible().length, 4);
+  assert.equal(page.backdrop.hidden, false);
+  assert.equal(page.themeId, "miku-488137");
+  assert.equal(page.controlRevision, revision);
+  assert.deepEqual(Object.keys(page.window.localStorage), storage);
+  key("Escape");
+  assert.equal(page.backdrop.hidden, true);
+  assert.equal(page.document.activeElement, page.trigger);
+});
+
+test("search guards IME input, Enter selects only a unique match and close resets filters", async (t) => {
+  const { page, search, find, key, visible } = await gallery(t);
+  search.focus();
+  find("原神");
+  key("Enter");
+  assert.equal(page.themeId, "miku-488137");
+  find("GENSHIN-NIGHT");
+  key("Enter", { isComposing: true });
+  key("Escape", { isComposing: true });
+  assert.equal(page.themeId, "miku-488137");
+  assert.equal(search.value, "GENSHIN-NIGHT");
+  key("Enter");
+  await page.flush();
+  assert.equal(page.themeId, "genshin-night");
+  assert.equal(page.panel.dataset.appearance, "dark");
+  page.closeButton.click();
+  await page.openThemeCenter();
+  assert.equal(search.value, "");
+  assert.equal(visible().length, 4);
+  assert.equal(page.panel.querySelector('[aria-pressed="true"][data-heige-theme-id]').dataset.heigeThemeId, "genshin-night");
+});
+
+test("gallery reacts to custom theme publication and deletion while filtered", async (t) => {
+  const { page, filter, visible, find } = await gallery(t, { entries: galleryEntries.slice(0, 3) });
+  t.after(installSuccessfulImagePipeline(page, { decodedWidth: 100, decodedHeight: 100 }));
+  filter("我的");
+  assert.deepEqual(visible(), []);
+  await upload(page, { bytes: png(100, 100), name: "lake.png" });
+  assert.deepEqual(visible(), ["uploaded-skin-0123456789abcdef"]);
+  find("not a match");
+  assert.deepEqual(visible(), []);
+  find("lake");
+  assert.deepEqual(visible(), ["uploaded-skin-0123456789abcdef"]);
+  await page.deleteUserTheme("uploaded-skin-0123456789abcdef");
+  assert.deepEqual(visible(), []);
+  assert.equal(page.panel.querySelector('[data-heige-role="theme-empty"]').hidden, false);
+  assert.equal(page.panel.querySelector('[data-heige-role="custom-theme-section"]').hidden, true);
 });
 
 test("readability enhancement defaults on and persists an explicit off choice", async (t) => {
@@ -907,6 +1075,7 @@ test("browser upload rejects MIME mismatch before FileReader or Image", async (t
   await upload(page, { bytes: png(100, 100), name: "wrong.jpg", type: "image/jpeg" });
   const alert = page.document.querySelector('[data-heige-role="upload-alert"]');
   assert.match(alert.textContent, /MIME|JPEG|PNG/i);
+  assert.equal(alert.dataset.kind, "error");
   assert.equal(imageCalls, 0);
   assert.equal(readerCalls, 0);
 });
@@ -1547,6 +1716,7 @@ test("a delivered theme selection ACK clears the fallback queue as saved", async
   assert.equal(page.saveState.dataset.state, "saved");
   assert.equal(page.saveState.textContent, "已保存");
   assert.match(page.alert.textContent, /主题选择已保存/);
+  assert.equal(page.alert.dataset.kind, "success");
 });
 
 test("an authoritative formal theme replaces stale formal storage during background repair", async (t) => {
@@ -1594,6 +1764,30 @@ test("background repair prefers durable launcher theme over a leftover local qui
 
   assert.equal(page.themeId, "night-city");
   assert.equal(page.window.localStorage.getItem("heigeCodexSkinSelected"), "night-city");
+});
+
+test("a delayed success must never overwrite a later failed theme selection", async (t) => {
+  const page = await menuWindow({
+    entries: [
+      { id: "miku-488137", name: "Miku", accent: "#19c9e5", css: "html{color:navy}" },
+      { id: "night-city", name: "Night", accent: "#4455aa", css: "html{color:white}" },
+    ],
+    fetch: sequenceFetch([
+      jsonResponse(200, { ok: true, themeId: "night-city", persistenceEnabled: true, revision: 8 }),
+      errorResponse(409, { code: "REVISION_CONFLICT", message: "保存失败，请重试", persistenceEnabled: true, revision: 9 }),
+    ]),
+  });
+  t.after(() => page.close());
+  await page.pickTheme("night-city");
+  assert.equal(page.controlRevision, 8);
+  await page.pickTheme("miku-488137");
+  assert.equal(page.controlRevision, 9);
+  assert.equal(page.saveState.dataset.state, "error");
+  await new Promise((resolve) => setTimeout(resolve, 500));
+  assert.equal(page.themeId, "night-city");
+  assert.equal(page.saveState.dataset.state, "error");
+  assert.equal(page.alert.dataset.kind, "error");
+  assert.match(page.alert.textContent, /重试/);
 });
 
 test("a rejected theme request leaves the renderer unchanged and refreshes its revision", async (t) => {

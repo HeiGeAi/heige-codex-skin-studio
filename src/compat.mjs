@@ -3,15 +3,40 @@ import { COMPAT_ANCHORS } from "./compat-anchors.mjs";
 import { classifyCodexTargets } from "./target-classifier.mjs";
 
 export function buildCompatExpression() {
-  return `(() => ${JSON.stringify(COMPAT_ANCHORS)}.map((anchor) => {
+  const checks = COMPAT_ANCHORS.map(({ id, selectors }) => ({ id, selectors }));
+  return `(() => ${JSON.stringify(checks)}.map((anchor) => {
     const nodes = new Set();
     const candidates = anchor.selectors.map((selector) => {
       const matches = document.querySelectorAll(selector);
       matches.forEach((node) => nodes.add(node));
       return { selector, count: matches.length };
     });
-    return { ...anchor, candidates, count: nodes.size, ok: nodes.size > 0 };
+    return { id: anchor.id, candidates, count: nodes.size, ok: nodes.size > 0 };
   }))()`;
+}
+
+function normalizeAnchors(values) {
+  if (!Array.isArray(values) || values.length !== COMPAT_ANCHORS.length) return null;
+  const anchors = [];
+  for (const [index, anchor] of COMPAT_ANCHORS.entries()) {
+    const value = values[index];
+    if (value?.id !== anchor.id || !Number.isSafeInteger(value.count) || value.count < 0
+      || value.ok !== (value.count > 0) || !Array.isArray(value.candidates)
+      || value.candidates.length !== anchor.selectors.length) return null;
+    // Overlap is allowed, so the union lies between the largest count and their sum.
+    const candidates = [];
+    let sum = 0;
+    for (const [i, selector] of anchor.selectors.entries()) {
+      const candidate = value.candidates[i];
+      if (candidate?.selector !== selector || !Number.isSafeInteger(candidate.count)
+        || candidate.count < 0 || candidate.count > value.count) return null;
+      sum += candidate.count;
+      candidates.push({ selector, count: candidate.count });
+    }
+    if (!Number.isSafeInteger(sum) || value.count > sum) return null;
+    anchors.push({ ...anchor, candidates, count: value.count, ok: value.ok });
+  }
+  return anchors;
 }
 
 export async function runCompat({ port, deps = {} }) {
@@ -26,44 +51,45 @@ export async function runCompat({ port, deps = {} }) {
     targets: [],
   };
   try {
-    report.codexVersion = await deps.readVersion?.() ?? null;
+    const version = await deps.readVersion?.();
+    if (typeof version === "string" && /^\d+(?:\.\d+){1,4}$/.test(version) && version.length <= 64) {
+      report.codexVersion = version;
+    }
   } catch {}
   if (!report.codexVersion) report.warnings.push("无法读取 Codex 版本，请从关于页补充；不会使用 Chromium 版本代替。");
   try {
     const targets = classifyCodexTargets(await (deps.fetchRendererTargets ?? fetchRendererTargets)(port))
       .filter((target) => target.kind === "main");
-    if (targets.length === 0) throw new Error("未发现 Codex 主窗口，请确认调试端口已开启且对话窗口已打开。");
+    if (targets.length === 0) {
+      report.error = "未发现 Codex 主窗口，请确认调试端口已开启且对话窗口已打开。";
+      return report;
+    }
     const Session = deps.Session ?? CdpSession;
     for (const target of targets) {
-      const result = { id: target.id ?? null, ok: false, anchors: [] };
+      const id = typeof target.id === "string" && /^[a-z0-9_-]{1,256}$/i.test(target.id) ? target.id : null;
+      const result = { id, ok: false, anchors: [] };
       let session;
       try {
         session = new Session(target.webSocketDebuggerUrl);
         await session.open();
-        const anchors = await session.evaluate(buildCompatExpression());
-        if (!Array.isArray(anchors) || anchors.length !== COMPAT_ANCHORS.length
-          || anchors.some((anchor, index) => anchor.id !== COMPAT_ANCHORS[index].id
-            || !Number.isInteger(anchor.count) || anchor.count < 0
-            || anchor.ok !== (anchor.count > 0)
-            || !Array.isArray(anchor.candidates)
-            || anchor.candidates.length !== COMPAT_ANCHORS[index].selectors.length
-            || anchor.candidates.some((candidate, candidateIndex) =>
-              candidate.selector !== COMPAT_ANCHORS[index].selectors[candidateIndex]
-              || !Number.isInteger(candidate.count) || candidate.count < 0))) {
-          throw new Error("巡检返回了无效的锚点计数");
+        const anchors = normalizeAnchors(await session.evaluate(buildCompatExpression()));
+        if (anchors === null) {
+          result.error = "巡检返回了无效的锚点计数";
+        } else {
+          result.anchors = anchors;
+          result.ok = anchors.every((anchor) => anchor.ok);
         }
-        result.anchors = anchors;
-        result.ok = anchors.every((anchor) => anchor.ok);
-      } catch (error) {
-        result.error = error.message;
+      } catch {
+        // A renderer exception may include page text. Reports are shared in issues.
+        result.error = "读取主窗口的锚点失败，请确认该窗口仍然打开后重试。";
       } finally {
         session?.close();
       }
       report.targets.push(result);
     }
     report.ok = report.targets.every((target) => target.ok);
-  } catch (error) {
-    report.error = error.message;
+  } catch {
+    report.error = "无法获取主窗口列表，请用 doctor 检查应用进程与调试端口。";
   }
   return report;
 }

@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 
-import { loadTheme, validateThemeManifest } from "../src/theme-schema.mjs";
+import { loadTheme, renderNativeTheme, validateThemeManifest } from "../src/theme-schema.mjs";
 
 const minimalManifest = {
   schemaVersion: 1,
@@ -12,6 +12,36 @@ const minimalManifest = {
   name: "Miku 488137",
   hero: "hero.png",
 };
+
+test("native theme serialization maps manifest colors to a complete single-variant palette", () => {
+  const rendered = renderNativeTheme({
+    ...minimalManifest,
+    appearance: "dark",
+    colors: { accent: "#e0b458", surface: "#171a2e", text: "#f0e6c8" },
+  });
+  assert.ok(rendered.startsWith("codex-theme-v1:"));
+  assert.deepEqual(JSON.parse(rendered.slice("codex-theme-v1:".length)), {
+    codeThemeId: "codex",
+    theme: {
+      accent: "#e0b458", contrast: 60, fonts: { code: null, ui: null }, ink: "#f0e6c8",
+      opaqueWindows: true, surface: "#171a2e",
+      semanticColors: { diffAdded: "#72dba0", diffRemoved: "#ff8c8c", skill: "#c5a4ff" },
+    },
+    variant: "dark",
+  });
+});
+
+test("native export infers system palettes from the surface and rejects malformed colors", () => {
+  const parse = (m) => JSON.parse(renderNativeTheme(m).slice("codex-theme-v1:".length));
+  const light = parse(minimalManifest);
+  assert.equal(light.variant, "light");
+  assert.equal(light.theme.contrast, 45);
+  assert.equal(light.theme.ink, "#122c60");
+  const dark = { ...minimalManifest, colors: { surface: "#1C1A21", text: "#FFFAC0" } };
+  assert.equal(parse(dark).variant, "dark");
+  assert.equal(parse({ ...dark, appearance: "light" }).variant, "light");
+  assert.throws(() => renderNativeTheme({ ...minimalManifest, colors: { accent: "invalid" } }), /six-digit/);
+});
 
 function png(width, height, bytes = 24) {
   const result = Buffer.alloc(Math.max(bytes, 24));

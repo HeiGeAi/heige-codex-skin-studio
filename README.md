@@ -13,7 +13,7 @@
 ![Codex Desktop](https://img.shields.io/badge/Codex-Desktop-10a37f)
 [![Featured on Agent Skins](https://agentskins.app/badge/creator/heigeai.svg)](https://agentskins.app/creators/heigeai)
 
-[快速开始](#快速开始macos) · [做你自己的主题](#用一张图做你自己的主题) · [晒图区](https://github.com/HeiGeAi/heige-codex-skin-studio/discussions) · [完整手册](docs/manual.md) · [English](README.en.md) · [官网](https://www.heigeai.com/codexskin/)
+[离线预览](#离线预览) · [原生配色](docs/native-themes.md) · [完整换肤](#快速开始macos) · [做你自己的主题](#用一张图做你自己的主题) · [晒图区](https://github.com/HeiGeAi/heige-codex-skin-studio/discussions) · [完整手册](docs/manual.md) · [English](README.en.md) · [官网](https://www.heigeai.com/codexskin/)
 
 出品：公众号「问问黑哥」 · 短视频「问问黑哥」 · 更多开源见 [HeiGeAi 组织主页](https://github.com/HeiGeAi)
 
@@ -39,17 +39,31 @@
   </tr>
 </table>
 
-> ## 🆕 5.5.15 更新：Mac 专属双产品皮肤启动器
+## 离线预览
+
+**5.6.0 候选版**支持在安装前试色。使用 Node.js 22 或更新版本，在源码目录运行 `npm run preview`，然后双击 `output/preview.html`。这一个文件就能离线使用。预览页用模拟对话展示换肤效果，不连接桌面端，刷新后还原。
+
+在主题中心按名称或 ID 搜索，或按浅色、深色和我的主题筛选。搜索只剩一项时按 Enter 切换，Esc 先清空筛选，再关闭面板。选一张自己的图片试色后，关闭面板，点页面下方的**原生配色**即可取得颜色代码。
+
+| 想做什么 | 怎么用 |
+| --- | --- |
+| 只换颜色 | 直接复制[内置配色](docs/native-themes.md)。先保存原配色，再在桌面端的设置 → 外观中选择对应的深色或浅色主题并导入。无需安装或开启调试端口。 |
+| 从已保存的主题取色 | 运行 `node src/cli.mjs list` 找到 ID，再运行 `node src/cli.mjs export-native --theme genshin-night`。命令只输出一行配色代码。 |
+| 在桌面端使用壁纸和主题中心 | 按下方说明[安装完整换肤](#快速开始macos)。应用皮肤时桌面端可能重启，请先保存工作。 |
+
+导入配色会设置前景、背景、强调色、字体默认值、对比度、窗口不透明度和代码颜色。壁纸与贴纸保留在本地。要撤销导入，在外观设置里重新选回原主题或导入之前保存的配色。客户端没有导入入口时，可以先用离线预览。
+
+## macOS 双产品皮肤启动器
 >
 > macOS 安装后会得到独立的「HeiGe 皮肤启动器」。它能分别打开或关闭 Codex、WorkBuddy 的当前皮肤，并提供一键修复和诊断日志入口。电脑重启、客户端更新或皮肤意外丢失后，无需重新执行命令，点击启动器即可恢复最近使用的皮肤。
 >
-> 本版同时集中修复 WorkBuddy 的透明浮层问题。权限确认、任务归档、专家召唤等同源对话框恢复不透明主题底色，并补齐文件管理下拉菜单的实底保护。
+> 如果启动器还在但打不开皮肤，从源码目录运行 `node src/cli.mjs doctor`。`launcher.status` 为 `missing-runtime` 表示运行目录已缺失，详见[诊断与恢复](docs/manual.md#诊断与恢复)。
 
 ![真机截图：HeiGe 皮肤启动器 5.5.15](docs/images/macos-launcher-5.5.15-live.webp)
 
 *5.5.15 真机截图：Codex 与 WorkBuddy 独立控制，支持打开皮肤、关闭皮肤、一键修复和诊断日志，夜间模式保持清晰可读。*
 
-> ## 🆕 重大升级：现已支持国产 AI 编程工具 WorkBuddy
+> ## 腾讯 WorkBuddy
 >
 > 同一套引擎，现在也能给腾讯 CodeBuddy 桌面端（WorkBuddy）换肤。一次性皮肤、即点即换、一键还原原生界面，用法见 [WorkBuddy 章节](#workbuddy腾讯-codebuddy-桌面端)。
 
@@ -63,7 +77,7 @@
 
 ![真机截图：HeiGe 主题中心](docs/images/theme-center-live.webp)
 
-*真机截图：主题中心。当前主题、自定义图片、原生界面、内置主题预览、阅读增强和皮肤常驻开关都在一屏里，主题卡片即点即换。*
+*较早版本的主题中心真机截图。当前搜索、筛选和深色界面可在[离线预览](#离线预览)中体验。*
 
 ## 它长这样
 
@@ -123,13 +137,13 @@ Windows 用 `scripts\windows\install.bat` 安装；日常入口是 `scripts/wind
 
 三条路，从省事到好玩：
 
-1. **菜单直接传**：🎨 菜单里选「＋ 自定义图片」，上传成功后写入本机用户主题库，成为正式用户主题，并自动取色、自动配深浅外观。
+1. 在主题中心点**自定义图片**，工作室会自动提取颜色和判断深浅外观。
 2. **做成正式主题**：双击 `customize.command`，任意 PNG、JPG、JPEG、WebP 都能生成一套完整皮肤（配色 + 背景底图）。
 3. **让 AI 全包**：把 `output/heige-codex-skin-studio.skill` 交给 Codex，直接说「先生成一张蓝紫色赛博城市主图，再做成皮肤」，从生成到应用全自动，不需要额外 API Key。
 
 现成的生图提示词在[主题提示词库](docs/theme-prompts.md)：8 套风格，复制就能用。做出好看的主题，来[晒图区](https://github.com/HeiGeAi/heige-codex-skin-studio/discussions)贴一张，或者用[主题晒图模板](https://github.com/HeiGeAi/heige-codex-skin-studio/issues/new/choose)投稿，被选中会进 README 精选。
 
-一个实话：菜单新上传会写入本机用户主题库并记入启动器，和内置主题一样可在「皮肤常驻」下跨重启复现（同名同图幂等覆盖）。只有旧版 `custom-upload` 是本地兼容槽，可由 renderer 本地存储继续显示；新上传不再以该快捷槽作为权威存储。也可用第 2 / 第 3 条路从文件或 AI 生成主题。
+连接启动器时，菜单新上传的图片会写入本机用户主题库。看到“已保存”后，可从“我的主题”再次选用。旧版 `custom-upload` 仍作为本地兼容槽，新上传不再以该快捷槽作为权威存储。未连接控制器时请看菜单提示，选择只在本次会话生效，图片最多保存在本机快捷槽。离线预览中的图片只保留到页面刷新。
 
 <!-- heige-bundled-theme-count -->
 ## 内置 13 套主题

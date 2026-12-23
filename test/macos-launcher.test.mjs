@@ -11,6 +11,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import {
   acquireMacosLauncherInstallLock,
   finalizeMacosLauncher,
+  inspectMacosLauncherInstallation,
   installMacosLauncher,
   MACOS_LAUNCHER_SCHEMA_VERSION,
   prepareMacosLauncher,
@@ -78,6 +79,50 @@ async function waitForPath(child, path, stderr) {
   }
   throw new Error(`child did not reach launcher prepare boundary: ${stderr()}`);
 }
+
+macosTest("diagnosis detects an orphaned launcher without restoring, migrating or launching anything", async (t) => {
+  const { home, installRoot } = await fixture(t);
+  const inspect = () => inspectMacosLauncherInstallation({ home });
+  assert.equal((await inspect()).status, "missing-launcher");
+  await installMacosLauncher({ home, installRoot });
+  assert.equal((await inspect()).status, "incomplete-runtime");
+  await mkdir(join(installRoot, "src"));
+  await mkdir(join(installRoot, "scripts", "lib"));
+  await writeFile(join(installRoot, "src", "cli.mjs"), 'throw new Error("never execute runtime code")');
+  for (const name of ["launcher-state.command", "close-skin.command", "repair-skin.command", "lib/run-cli.zsh"]) {
+    await writeFile(join(installRoot, "scripts", name), "#!/bin/zsh\nexit 1\n", { mode: 0o755 });
+  }
+  const setVersion = async (version) => writeFile(join(installRoot, "package.json"), JSON.stringify({
+    name: "heige-codex-skin-studio", version,
+  }));
+  await setVersion("5.5.16");
+  assert.equal((await inspect()).status, "matched");
+  await setVersion("5.6.0");
+  assert.equal((await inspect()).status, "version-mismatch");
+  await rm(installRoot, { recursive: true });
+  const before = await readdir(join(home, "Applications"));
+  const result = await inspect();
+  assert.equal(result.status, "missing-runtime");
+  assert.equal(result.launcherVersion, "5.5.16");
+  assert.equal(result.runtimeVersion, null);
+  assert.match(result.message, /重新安装/);
+  assert.ok(!JSON.stringify(result).includes(home));
+  assert.deepEqual(await readdir(join(home, "Applications")), before);
+  await assert.rejects(access(installRoot), /ENOENT/);
+  await symlink(home, installRoot, "dir");
+  assert.equal((await inspect()).status, "unverified");
+});
+
+macosTest("launcher inspection is read-only on a clean home and declines foreign app directories", async (t) => {
+  const home = await mkdtemp(join(tmpdir(), "heige-home-"));
+  t.after(() => rm(home, { recursive: true, force: true }));
+  assert.equal((await inspectMacosLauncherInstallation({ home })).status, "not-installed");
+  assert.deepEqual(await readdir(home), []);
+  const fake = join(home, "Applications", "HeiGe 皮肤启动器.app");
+  await mkdir(fake, { recursive: true });
+  assert.equal((await inspectMacosLauncherInstallation({ home })).status, "unverified");
+  assert.deepEqual(await readdir(fake), []);
+});
 
 macosTest("creates a Finder-visible schema 5 app with separate Dock icon and window logo", async (t) => {
   const { home, installRoot } = await fixture(t);

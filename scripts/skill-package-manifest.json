@@ -291,6 +291,7 @@
         "check-asset-provenance.mjs",
         "package-skill.command",
         "package-skill.mjs",
+        "preview.mjs",
         "skill-package-manifest.json",
         "sync-derived.mjs",
         "sync-llms.mjs",

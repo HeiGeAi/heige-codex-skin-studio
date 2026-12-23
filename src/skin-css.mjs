@@ -53,10 +53,13 @@ export function buildSkinCss({ theme, heroDataUrl, logoDataUrl = null, polaroidD
     text: color(theme.colors?.text, DEFAULT_COLORS.text),
   };
   const id = String(theme.id ?? "custom").replace(/[^a-z0-9_-]/gi, "");
+  const scheme = theme.appearance === "dark" ? "dark"
+    : theme.appearance === "light" ? "light" : "light dark";
+  const focus = (value) => Number.isInteger(value) && value >= 0 && value <= 100 ? value : 50;
 
   return `/* HEIGE_CODEX_SKIN:${id} */
 :root[data-codex-window-type="electron"] {
-  color-scheme: light !important;
+  color-scheme: ${scheme} !important;
   --heige-accent: ${colors.accent};
   --heige-secondary: ${colors.secondary};
   --heige-surface: ${colors.surface};
@@ -76,6 +79,13 @@ export function buildSkinCss({ theme, heroDataUrl, logoDataUrl = null, polaroidD
     linear-gradient(180deg, transparent 0 45%, color-mix(in srgb, var(--heige-surface) var(--heige-root-bottom-opacity, 78%), transparent) 78% 100%),
     /* 不用 fixed 背景附着：流式输出/滚动时会强制整视口逐帧重绘 */
     url(${JSON.stringify(heroDataUrl)}) right center / cover no-repeat !important;
+}
+
+@media (max-width: 780px) {
+  #root {
+    background-position: center, center, ${focus(theme.previewFocus?.x)}% ${focus(theme.previewFocus?.y)}% !important;
+  }
+  #root::before, #root::after { display: none; }
 }
 
 #root::before {
@@ -143,14 +153,15 @@ export function buildSkinCss({ theme, heroDataUrl, logoDataUrl = null, polaroidD
 [data-response-annotation-conversation] pre,
 [data-local-conversation-final-assistant] pre {
   box-sizing: border-box;
-  background-color: color-mix(in srgb, var(--color-background-surface), #000 8%) !important;
+  background-color: color-mix(in srgb, var(--heige-surface), var(--heige-text) 5%) !important;
   border: 1px solid color-mix(in srgb, var(--heige-accent) 20%, transparent) !important;
   border-radius: 8px;
 }
 
 [data-response-annotation-conversation] pre button,
 [data-local-conversation-final-assistant] pre button {
-  color: var(--heige-native-light-ink) !important;
+  color: var(--heige-text) !important;
+  background-color: var(--heige-surface) !important;
 }
 
 .composer-surface-chrome,
@@ -204,18 +215,20 @@ ${logoDataUrl === null ? "" : `
   visibility: hidden;
 }
 `}${polaroidDataUrl === null ? "" : `
-/* 右下角拍立得挂件，点击穿透 */
-body::after {
-  content: "";
-  position: fixed;
-  right: 20px;
-  bottom: 24px;
-  width: 200px;
-  height: 300px;
-  background: url(${JSON.stringify(polaroidDataUrl)}) center / contain no-repeat;
-  pointer-events: none;
-  z-index: 15;
-  filter: drop-shadow(0 12px 26px color-mix(in srgb, var(--heige-text) 24%, transparent));
+/* 只在右侧留白充足时展示挂件，避免遮住输入框和代码按钮。 */
+@media (min-width: 1360px) and (min-height: 640px) {
+  body::after {
+    content: "";
+    position: fixed;
+    right: 20px;
+    bottom: 24px;
+    width: min(200px, calc(50vw - 550px));
+    aspect-ratio: 2 / 3;
+    background: url(${JSON.stringify(polaroidDataUrl)}) center / contain no-repeat;
+    pointer-events: none;
+    z-index: 15;
+    filter: drop-shadow(0 12px 26px color-mix(in srgb, var(--heige-text) 24%, transparent));
+  }
 }
 `}`;
 }

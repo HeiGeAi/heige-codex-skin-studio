@@ -58,6 +58,7 @@ import {
   wakeControllerAgent,
 } from "./macos-launch-agent.mjs";
 import { ensureLauncherOperationLock as ensureMacosLauncherOperationLock } from "./macos-launcher-recovery.mjs";
+import { inspectMacosLauncherInstallation } from "./macos-launcher.mjs";
 import {
   macosInstallJournalPath,
   readMacosInstallJournal,
@@ -88,7 +89,7 @@ import {
 } from "./state-store.mjs";
 import { createStudioLogger } from "./studio-logger.mjs";
 import { buildLauncherPanelState } from "./launcher-panel-state.mjs";
-import { loadTheme } from "./theme-schema.mjs";
+import { loadTheme, renderNativeTheme } from "./theme-schema.mjs";
 import {
   createSingleImageTheme,
   createSingleImageThemeFromBytes,
@@ -124,6 +125,7 @@ const COMMAND_OPTIONS = new Map([
   // list / create 只碰主题目录不碰宿主进程，但用户主题目录按产品隔离，
   // 所以同样收 --app（HEIGE_SKIN_APP 环境变量本来就对所有命令生效，白名单不该更窄）
   ["list", new Set(["app"])],
+  ["export-native", new Set(["theme", "app"])],
   ["create", new Set(["image", "name", "app"])],
   ["customize", new Set(["image", "name", "port", "app"])],
   ["apply", new Set(["port", "prefer-stored", "restart", "theme", "app"])],
@@ -2952,6 +2954,7 @@ export async function runCli(argv, overrides = {}) {
         : "macOS 生命周期请优先使用 scripts 下对应的 .command 稳定入口",
       commands: [
         "list",
+        "export-native --theme ID",
         "create --image PATH --name NAME",
         "customize [--image PATH --name NAME]",
         "apply [--theme ID] [--port 9341]",
@@ -2987,6 +2990,12 @@ export async function runCli(argv, overrides = {}) {
     });
   }
   if (command === "list") return deps.listThemes({ roots });
+  if (command === "export-native") {
+    if (productId !== "codex") throw new Error("export-native 仅支持 Codex");
+    if (!args.theme) throw new Error("export-native 需要 --theme ID");
+    const { loadedTheme } = await deps.resolveAndLoadTheme({ roots, id: args.theme });
+    return renderNativeTheme(loadedTheme.manifest);
+  }
   if (command === "create") {
     if (!args.image) throw new Error("create 需要 --image");
     if (!args.name) throw new Error("create 需要 --name");
@@ -3223,6 +3232,9 @@ export async function runCli(argv, overrides = {}) {
   }
   if (command === "doctor") {
     const selectedPort = portFrom(args.port, profile.defaultCdpPort);
+    const hints = productId === "codex"
+      ? { compatHint: "发现背景异常时可运行 node src/cli.mjs compat 巡检。" }
+      : {};
     if (selectedControllerPlatform === "win32") {
       const snapshot = validateWindowsRuntimeSnapshot(
         await deps.queryWindowsRuntime({ port: selectedPort }),
@@ -3243,6 +3255,7 @@ export async function runCli(argv, overrides = {}) {
       const usingRuntimeFixture = deps.env?.HEIGE_TEST_WINDOWS_RUNTIME_FIXTURE !== undefined
         || process.env.HEIGE_TEST_WINDOWS_RUNTIME_FIXTURE !== undefined;
       let processHasDebugFlag = exact !== null;
+      let debugPortMismatch = false;
       let portOpen = exact !== null;
       let portBrowser = null;
       let appVersion = null;
@@ -3256,6 +3269,7 @@ export async function runCli(argv, overrides = {}) {
           fetchImpl: deps.fetchImpl,
         });
         processHasDebugFlag = runtimeDiag.processHasDebugFlag;
+        debugPortMismatch = runtimeDiag.debugPortMismatch === true;
         portOpen = runtimeDiag.portOpen;
         portBrowser = runtimeDiag.portBrowser;
         appVersion = runtimeDiag.appVersion;
@@ -3271,12 +3285,13 @@ export async function runCli(argv, overrides = {}) {
         });
       }
       const loopbackIsolated = Boolean(
-        store && processRunning && processHasDebugFlag && !portOpen && loopbackExempt !== true,
+        store && processRunning && processHasDebugFlag && !debugPortMismatch && !portOpen && loopbackExempt !== true,
       );
       const runtime = {
         appVersion,
         processRunning,
         processHasDebugFlag,
+        ...(debugPortMismatch ? { debugPortMismatch } : {}),
         portOpen,
         portBrowser,
         loopbackExempt,
@@ -3292,8 +3307,8 @@ export async function runCli(argv, overrides = {}) {
         bundledNodeFound: true,
         cdpPort: selectedPort,
         ...runtime,
-        diagnosis: classifyInjection(runtime),
-        compatHint: "发现背景异常时可运行 node src/cli.mjs compat 巡检。",
+        diagnosis: classifyInjection(runtime, { product: productId }),
+        ...hints,
       };
     }
     const discovery = await (deps.discoverCodex ?? discoverCodex)({ product: productId });
@@ -3302,14 +3317,18 @@ export async function runCli(argv, overrides = {}) {
       port: selectedPort,
       product: productId,
     });
+    const launcher = selectedControllerPlatform === "darwin"
+      ? await (deps.inspectMacosLauncherInstallation ?? inspectMacosLauncherInstallation)({ home: deps.home })
+      : undefined;
     return {
       ...discovery,
       product: productId,
       productName: profile.appDisplayName,
       cdpPort: selectedPort,
       ...runtime,
+      ...(launcher ? { launcher } : {}),
       diagnosis: classifyInjection(runtime, { product: productId }),
-      compatHint: "发现背景异常时可运行 node src/cli.mjs compat 巡检。",
+      ...hints,
     };
   }
   throw new Error(`未知命令：${command}`);
@@ -3331,9 +3350,11 @@ export async function executeCli(argv, overrides = {}, io = process) {
   try {
     const result = await runCli(argv, overrides);
     const compat = argv[0] === "compat";
-    io.stdout.write(compat && !argv.includes("--json")
-      ? formatCompatReport(result) + "\n"
-      : JSON.stringify(result, null, 2) + "\n");
+    let output;
+    if (argv[0] === "export-native") output = result;
+    else if (compat && !argv.includes("--json")) output = formatCompatReport(result);
+    else output = JSON.stringify(result, null, 2);
+    io.stdout.write(output + "\n");
     if (compat && !result.ok) io.exitCode = 1;
   } catch (error) {
     if (argv[0] === "compat" && argv.includes("--json")) {

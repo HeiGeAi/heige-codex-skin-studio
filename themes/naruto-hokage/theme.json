@@ -4,7 +4,7 @@
   "name": "火影 · 鸣人",
   "hero": "hero.webp",
   "appearance": "dark",
-  "previewFocus": { "x": 50, "y": 27 },
+  "previewFocus": { "x": 68, "y": 27 },
   "colors": {
     "accent": "#f2801e",
     "secondary": "#ffd166",

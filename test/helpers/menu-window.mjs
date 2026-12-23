@@ -50,6 +50,8 @@ async function flushMicrotasks(window) {
 
 export async function menuWindow({
   currentVersion = "5.2.2",
+  controller = true,
+  previewOnly = false,
   persistenceEnabled = true,
   revision = 7,
   BroadcastChannelClass,
@@ -114,16 +116,17 @@ export async function menuWindow({
     menuId: "heige-codex-skin-menu",
     currentVersion,
     activeId,
+    previewOnly,
     preferStored,
     entries,
-    control: {
+    control: controller ? {
       available: true,
       persistenceEnabled,
       revision,
       endpoint: "http://127.0.0.1:43123/v1/persistence",
       token: CONTROL_TOKEN,
       launcherName: "HeiGe 皮肤启动器",
-    },
+    } : null,
     ...(transparencyControl === undefined ? {} : { transparencyControl }),
   };
   const inject = () => window.eval(buildSkinMenuScript(buildOptions));

@@ -4,7 +4,7 @@
   "name": "恋与深空 · 晨曦",
   "hero": "hero.webp",
   "appearance": "light",
-  "previewFocus": { "x": 50, "y": 8 },
+  "previewFocus": { "x": 68, "y": 8 },
   "colors": {
     "accent": "#8f7fe8",
     "secondary": "#f097c8",

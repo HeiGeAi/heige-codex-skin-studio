@@ -191,7 +191,7 @@ export function filterRendererTargets(targets, { expectedPort = null } = {}) {
   return targets.filter((target) => isRendererTarget(target, expectedPort)).sort(compareTargets);
 }
 
-async function readDiscoveryJson(response) {
+export async function readDiscoveryJson(response) {
   if (response?.body && typeof response.body.getReader === "function") {
     const reader = response.body.getReader();
     const chunks = [];

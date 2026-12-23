@@ -12,6 +12,7 @@ import {
   enforceLegacyMigrationFence,
   enforceMacosInstallFence,
   ensureSoleWindowsBackgroundController,
+  executeCli,
   migrateLegacyLifecycle,
   normalizeWindowsBackgroundStatus,
   offlineDisablePersistence,
@@ -341,6 +342,41 @@ test("lists the bundled Miku preset by default", async () => {
   assert.deepEqual(await runCli(["list"], deps()), [{ id: "miku-488137", name: "Miku", path: "/bundle/themes/miku-488137" }]);
 });
 
+test("export-native prints a single import string and never opens the app or changes state", async () => {
+  const io = { stdout: { write: (s) => output.push(s) }, stderr: { write: (s) => errors.push(s) } };
+  const output = [];
+  const errors = [];
+  const blocked = () => assert.fail("export must only read the selected theme");
+  const options = deps({
+    readState: blocked, ensureState: blocked, preflightLifecycle: blocked, applySkin: blocked,
+    listThemes: blocked, discoverCodex: blocked,
+    resolveAndLoadTheme: async ({ roots, id }) => {
+      assert.deepEqual(roots, ["/bundle/themes", "/user/themes"]);
+      assert.equal(id, "my-private-theme");
+      return { loadedTheme: { manifest: {
+        id, name: "private-name", hero: "private-hero.png", schemaVersion: 1,
+        colors: { accent: "#11bbcc" }, copy: { headline: "private-text" },
+      }, root: "/private/path" } };
+    },
+  });
+  await executeCli(["export-native", "--theme", "my-private-theme"], options, io);
+  assert.deepEqual(errors, []);
+  assert.equal(io.exitCode, undefined);
+  assert.equal(output.length, 1);
+  assert.match(output[0], /^codex-theme-v1:\{[^\n]+\}\n$/);
+  assert.doesNotMatch(output[0], /private|data:image/);
+  assert.equal(JSON.parse(output[0].slice("codex-theme-v1:".length)).theme.accent, "#11bbcc");
+  assert.ok((await runCli(["help"], options)).commands.includes("export-native --theme ID"));
+});
+
+test("export-native is Codex-only and requires a valid explicit theme", async () => {
+  await assert.rejects(runCli(["export-native"], deps()), /需要 --theme/);
+  await assert.rejects(runCli(["export-native", "--theme", "../escape"], deps()), /invalid|无效/);
+  await assert.rejects(runCli(["export-native", "--theme", "missing"], deps()), /找不到主题/);
+  await assert.rejects(runCli(["export-native", "--app", "workbuddy", "--theme", "miku-488137"], deps()), /仅支持 Codex/);
+  await assert.rejects(runCli(["export-native", "--theme", "miku-488137", "--restart"], deps()), /无法识别/);
+});
+
 test("creates a skin directly from one image", async () => {
   assert.deepEqual(
     await runCli(["create", "--image", "/tmp/art.webp", "--name", "Fast Skin"], deps()),
@@ -470,6 +506,21 @@ test("Windows CLI help directs session lifecycle work to PowerShell or batch wra
   assert.match(help.lifecycleContract, /scripts\/windows\/enable-loopback\.bat/);
   assert.match(help.lifecycleContract, /scripts\/windows\/uninstall\.ps1/);
   assert.match(help.lifecycleContract, /scripts\/windows\/uninstall\.bat/);
+});
+
+test("macOS doctor reports launcher health separately from the running client", async () => {
+  const launcher = { status: "missing-runtime", launcherVersion: "5.5.16", runtimeVersion: null };
+  const report = await runCli(["doctor"], {
+    platform: "darwin", home: "/private/test/home",
+    discoverCodex: async () => ({ app: "/Applications/ChatGPT.app" }),
+    runtimeDiagnostics: async () => ({ processRunning: true, processHasDebugFlag: false, portOpen: false }),
+    inspectMacosLauncherInstallation: async ({ home }) => {
+      assert.equal(home, "/private/test/home");
+      return launcher;
+    },
+  });
+  assert.deepEqual(report.launcher, launcher);
+  assert.match(report.diagnosis, /^running-no-flag/);
 });
 
 test("Windows doctor decouples debug flags from HTTP reachability and reports loopback isolation", async () => {

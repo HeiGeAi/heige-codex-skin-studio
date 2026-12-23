@@ -3,6 +3,7 @@ import { access } from "node:fs/promises";
 import { homedir } from "node:os";
 import { posix, win32 } from "node:path";
 import { promisify } from "node:util";
+import { readDiscoveryJson } from "./cdp-client.mjs";
 
 import {
   productAppCandidates,
@@ -234,8 +235,15 @@ export async function readCodexVersion({
   return null;
 }
 
-// 运行态诊断：版本号、进程是否带调试参数、端口是否开放。
-// 报障时一份 JSON 说清「参数被接管丢弃 / 版本禁用端口 / 未运行」三类问题。
+function recordDebugPort(result, lines, port) {
+  if (result.processHasDebugFlag === null) return;
+  const pattern = /(?:^|[\s"])--remote-debugging-port(?:=|\s+)"?(\d+)(?=$|[\s"])/;
+  const flags = lines.map((line) => pattern.exec(line)?.[1]).filter(Boolean);
+  result.processHasDebugFlag = flags.length > 0;
+  if (flags.length && !flags.includes(String(port))) result.debugPortMismatch = true;
+}
+
+// An HTTP reply alone does not establish that the selected host owns the port.
 export async function runtimeDiagnostics({
   platform = process.platform,
   appPath = "/Applications/ChatGPT.app",
@@ -262,9 +270,7 @@ export async function runtimeDiagnostics({
       const mainPrefix = posix.join(appPath, "Contents", "MacOS") + "/";
       const mains = stdout.split("\n").filter((line) => line.startsWith(mainPrefix));
       result.processRunning = mains.length > 0;
-      if (profile.cdpPortVisibleInArgs) {
-        result.processHasDebugFlag = mains.some((line) => line.includes("--remote-debugging-port"));
-      }
+      recordDebugPort(result, mains, port);
     } catch {}
   }
 
@@ -280,20 +286,24 @@ export async function runtimeDiagnostics({
       });
       const lines = stdout.split(/\r?\n/).filter((line) => line.trim());
       result.processRunning = lines.length > 0;
-      if (profile.cdpPortVisibleInArgs) {
-        result.processHasDebugFlag = lines.some((line) => line.includes("--remote-debugging-port"));
-      }
+      recordDebugPort(result, lines, port);
     } catch {}
   }
 
   try {
     const response = await fetchImpl(`http://127.0.0.1:${port}/json/version`, {
       signal: AbortSignal.timeout(1500),
+      redirect: "error",
     });
+    result.portOpen = true;
     if (response.ok) {
-      result.portOpen = true;
-      const version = await response.json().catch(() => null);
-      result.portBrowser = version?.Browser ?? null;
+      const version = await readDiscoveryJson(response);
+      const browser = version?.Browser;
+      if (typeof browser === "string" && browser.length <= 96 && /^[\w. -]+\/\d+(?:\.\d+){0,5}$/i.test(browser)) {
+        result.portBrowser = browser;
+      }
+    } else {
+      await response.body?.cancel?.();
     }
   } catch {}
 
@@ -302,7 +312,14 @@ export async function runtimeDiagnostics({
 
 export function classifyInjection(diag, { product = undefined } = {}) {
   const profile = productProfile(product);
-  if (diag.portOpen) return "ok：端口开放，可直接注入";
+  if (diag.debugPortMismatch) return "port-mismatch · 应用调试端口和本次检查的端口不同，请用 --port 指定应用实际端口";
+  if (diag.portOpen) {
+    if (!diag.portBrowser) return "port-not-cdp · 端口有响应，但没有有效的调试版本信息，请检查端口占用";
+    if (!diag.processRunning || diag.processHasDebugFlag === false) {
+      return "port-unverified · 发现调试端口，尚未确认它属于 " + profile.label;
+    }
+    return "ok · 调试端口有响应，应用皮肤时还会校验进程和窗口";
+  }
   if (diag.loopbackIsolated) {
     return "loopback-isolated：商店版已带调试参数，但 AppContainer 回环隔离阻止本工具连入，请运行 scripts\\windows\\enable-loopback.bat 后重试";
   }

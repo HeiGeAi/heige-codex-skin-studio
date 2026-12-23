@@ -125,6 +125,42 @@ for (const mode of ["discovery-error", "evaluate-error", "malformed", "second-er
   });
 }
 
+test("compat only emits known selectors, local descriptions and consistent counts", async (t) => {
+  const fx = fixture();
+  t.after(() => fx.window.happyDOM.close());
+  for (const mode of ["extra", "impossible", "inconsistent", "unsafe", "exception"]) {
+    class Session extends fx.deps.Session {
+      async evaluate(expression) {
+        const anchors = await super.evaluate(expression);
+        const anchor = anchors[0];
+        if (mode === "exception") throw new Error("private-response");
+        if (mode === "impossible") anchor.count++;
+        if (mode === "inconsistent") anchor.candidates[0].count++;
+        if (mode === "unsafe") anchor.count = anchor.candidates[0].count = 2 ** 54;
+        anchor.description = anchor.impact = anchor.unexpected = "private-response";
+        anchor.candidates[0].text = "private-response";
+        return anchors;
+      }
+    }
+    const report = await runCompat({ port: 49341, deps: { ...fx.deps, Session } });
+    assert.equal(report.ok, mode === "extra", mode);
+    assert.doesNotMatch(JSON.stringify(report), /private-response/);
+    if (report.ok) assert.equal(report.targets[0].anchors[0].description, COMPAT_ANCHORS[0].description);
+    else assert.deepEqual(report.targets[0].anchors, []);
+    assert.equal(fx.sockets.at(-1).closed, true);
+  }
+});
+
+test("WorkBuddy doctor does not recommend the Codex-only canary", async () => {
+  const report = await runCli(["doctor", "--app", "workbuddy"], {
+    platform: "darwin",
+    discoverCodex: async () => ({ app: "/example/WorkBuddy.app" }),
+    runtimeDiagnostics: async () => ({ processRunning: false, portOpen: false }),
+  });
+  assert.match(report.diagnosis, /WorkBuddy/);
+  assert.equal(report.compatHint, undefined);
+});
+
 test("no main target fails; unavailable version remains explicit", async (t) => {
   const fx = fixture({ mainCount: 0 });
   t.after(() => fx.window.happyDOM.close());

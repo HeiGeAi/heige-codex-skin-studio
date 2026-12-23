@@ -95,7 +95,7 @@ async function readZipText(path, entry) {
 test("keeps the reusable skill free of author paths", async () => {
   const skill = await readFile(new URL("SKILL.md", skillRoot), "utf8");
   assert.match(skill, /^---\nname: heige-codex-skin-studio\n/);
-  assert.doesNotMatch(skill, /\/Users\/blakexu/);
+  assert.doesNotMatch(skill, /\/Users\/(?!example\/)[\w.-]+\//);
 });
 
 test("pins the extensionless packaged license to LF checkouts", async () => {
@@ -140,11 +140,10 @@ test("allowlisted builds are byte-identical across host timezones", async (t) =>
   assert.equal(await sha256(utc), await sha256(shanghai));
 });
 
-test("packager rejects an untracked file inside a recursive release root", async (t) => {
-  const fixtureAlias = await mkdtemp(join(tmpdir(), "heige-package-untracked-"));
+async function packageFixture(t) {
+  const fixtureAlias = await mkdtemp(join(tmpdir(), "heige-package-fixture-"));
   const fixture = await realpath(fixtureAlias);
-  const outputRoot = await mkdtemp(join(tmpdir(), "heige-package-untracked-output-"));
-  const candidate = join(outputRoot, "candidate.skill");
+  const outputRoot = await mkdtemp(join(tmpdir(), "heige-package-fixture-output-"));
   t.after(() => rm(fixtureAlias, { recursive: true, force: true }));
   t.after(() => rm(outputRoot, { recursive: true, force: true }));
   await mkdir(join(fixture, "scripts"), { recursive: true });
@@ -167,6 +166,36 @@ test("packager rejects an untracked file inside a recursive release root", async
   await writeFile(join(fixture, "payload/tracked.txt"), "tracked\n");
   await execFileAsync("git", ["init", "--quiet"], { cwd: fixture });
   await execFileAsync("git", ["add", "package.json", "scripts", "payload/tracked.txt"], { cwd: fixture });
+  return { fixture, outputRoot };
+}
+
+test("identical inputs yield byte-identical packages across host deflaters", async (t) => {
+  const { fixture, outputRoot } = await packageFixture(t);
+  const content = "repeatable source\n".repeat(256);
+  await writeFile(join(fixture, "payload/tracked.txt"), content);
+  // Exercise a different valid DEFLATE encoding in one child without needing a second Node install.
+  const alternate = join(outputRoot, "alternate-deflater.cjs");
+  await writeFile(alternate, `
+    const zlib = require("node:zlib");
+    const deflate = zlib.deflateRaw;
+    zlib.deflateRaw = (data, options, callback) =>
+      deflate(data, { ...options, strategy: zlib.constants.Z_HUFFMAN_ONLY }, callback);
+  `);
+  const first = join(outputRoot, "default.skill");
+  const second = join(outputRoot, "alternate.skill");
+  for (const [output, flags] of [[first, []], [second, ["--require", alternate]]]) {
+    await execFileAsync(process.execPath, [
+      ...flags, join(fixture, "scripts/package-skill.mjs"),
+      "--output", output, "--source-date-epoch", String(fixedEpoch),
+    ]);
+    assert.equal(await readZipText(output, "heige-codex-skin-studio/payload/tracked.txt"), content);
+  }
+  assert.equal(await sha256(first), await sha256(second));
+});
+
+test("packager rejects an untracked file inside a recursive release root", async (t) => {
+  const { fixture, outputRoot } = await packageFixture(t);
+  const candidate = join(outputRoot, "candidate.skill");
   await writeFile(join(fixture, "payload/local-secret.txt"), "must not ship\n");
   const { stdout: tracked } = await execFileAsync("git", ["ls-files"], { cwd: fixture, encoding: "utf8" });
   assert.match(tracked, /^payload\/tracked\.txt$/m);
@@ -237,7 +266,7 @@ test("archive is a strict runtime allowlist with fixed metadata", async (t) => {
     "heige-codex-skin-studio/payload/package.json",
   ]) assert.ok(names.includes(required), required);
   assert.equal(
-    names.some((name) => /\.before-|reports\/|package-skill|check-asset-provenance|sync-derived|sync-llms|update-release-hash|\.git\/|node_modules\/|test\//.test(name)),
+    names.some((name) => /\.before-|reports\/|package-skill|check-asset-provenance|preview\.mjs|sync-derived|sync-llms|update-release-hash|\.git\/|node_modules\/|test\//.test(name)),
     false,
   );
   const executableArchiveEntry = (name) => (

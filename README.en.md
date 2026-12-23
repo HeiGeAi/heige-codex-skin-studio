@@ -17,11 +17,19 @@ One image becomes one theme. After install, switching skins is a single click in
 
 </div>
 
-> ## 🆕 5.5.15 update: a native dual-product launcher for macOS
+## Try it before installing
+
+The **5.6.0 release candidate** includes an offline preview. With Node.js 22 or newer, run `npm run preview` in the source tree and open `output/preview.html`. This self-contained file uses a sample conversation and the actual theme menu. It has no connection to your desktop session. Reload to discard local changes.
+
+Search by name or ID and filter by light, dark, or your own themes. Enter selects a single search result. Escape clears the search and filters, then closes the panel. Choose a local image, close the menu and select **原生配色** to get its color code.
+
+For colors alone, [copy a bundled palette](docs/native-themes.md) or run `node src/cli.mjs export-native --theme genshin-night`. Save your current palette first. In Settings → Appearance, import the complete line into the matching light or dark theme if your client provides an import control. This also sets default fonts, contrast, opaque windows and code colors. To undo, reselect your old theme or import your saved palette. Wallpapers and the in-app menu require a [full installation](#quick-start).
+
+## Native dual-product launcher for macOS
 >
 > Every macOS install now includes the standalone `HeiGe 皮肤启动器`. It can open or close the current Codex and WorkBuddy skins independently, repair both products in one click, and open isolated diagnostics. After a reboot, client update, or lost skin session, clicking the launcher restores the most recently used skin without rerunning terminal commands.
 >
-> This release also hardens WorkBuddy surfaces. Permission prompts, task archive dialogs, expert summons, and related confirmations now keep a solid theme background, with the remaining file-management dropdowns covered as well.
+> Run `node src/cli.mjs doctor` from the source tree if a launcher stops working. A `missing-runtime` result means the launcher is still present but its installation directory is missing.
 
 ![Live screenshot: HeiGe Skin Launcher 5.5.15](docs/images/macos-launcher-5.5.15-live.webp)
 
@@ -41,7 +49,7 @@ One image becomes one theme. After install, switching skins is a single click in
 
 ![Live screenshot: theme center](docs/images/theme-center-live.webp)
 
-*Live screenshot: the theme center. Current theme, custom image slot, native UI, built-in previews, readability enhancement, and persistence controls, all in one panel.*
+*Earlier desktop theme center. Run the offline preview to try search, filters and dark mode.*
 
 ## What it is
 
@@ -79,7 +87,7 @@ Applying a skin quits Codex normally and relaunches it with a local debug port, 
 
 ## Make your own theme
 
-1. Upload any image through the 🎨 menu ("＋ 自定义图片"): new menu uploads are saved as durable user themes, with colors and appearance picked automatically. The legacy `custom-upload` path is a local compatibility slot; new uploads no longer use that slot as authoritative storage.
+1. Select “自定义图片” to extract colors from a local image. When connected to the controller, new menu uploads are saved as durable user themes. The legacy `custom-upload` path is a local compatibility slot. Without a controller, check the save indicator before leaving the session.
 2. Run `customize.command` to turn an image into a full saved theme.
 3. Give the `.skill` package to Codex and let it generate the artwork and build the theme end to end.
 

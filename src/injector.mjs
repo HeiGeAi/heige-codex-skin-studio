@@ -210,22 +210,19 @@ function themeEntry(resources, profile) {
   };
 }
 
-export async function applySkin({
+// Build the renderer payload before opening a connection. The offline preview
+// uses this path with bundled assets only, with no controller or CDP target.
+export async function prepareSkinMenu({
   loadedTheme,
   themes,
   activeId,
-  port,
   currentVersion,
+  previewOnly = false,
   preferStored = false,
   control = null,
-  targetIds = null,
   product = undefined,
-  deps = {},
 }) {
   const profile = skinProfile(product);
-  const targetAllowlist = normalizeTargetIds(targetIds);
-  const wait = deps.waitForRendererTargets ?? waitForRendererTargets;
-  const Session = deps.Session ?? CdpSession;
   const menuThemes = themes?.length ? themes : [loadedTheme];
   const resourceSets = [];
   let menuBytes = 0;
@@ -237,10 +234,11 @@ export async function applySkin({
   const entries = resourceSets.map((resources) => themeEntry(resources, profile));
   const themeId = activeId === undefined ? loadedTheme.manifest.id : activeId;
   // 自定义上传主题的客户端 CSS 模板：哨兵值占位，页面内替换，和内置主题同一套模板
-  const cssTemplate = profile.buildCss({
+  const customTemplate = (appearance) => profile.buildCss({
     theme: {
       id: CSS_SENTINELS.id,
       name: "custom",
+      appearance,
       colors: {
         accent: CSS_SENTINELS.accent,
         secondary: CSS_SENTINELS.secondary,
@@ -256,13 +254,27 @@ export async function applySkin({
     activeId: themeId,
     styleId: STYLE_ID,
     menuId: MENU_ID,
-    currentVersion: currentVersion ?? deps.currentVersion,
-    cssTemplate,
+    currentVersion,
+    cssTemplate: customTemplate("light"),
+    darkCssTemplate: customTemplate("dark"),
+    previewOnly,
     preferStored,
     control,
     appearanceHelp: profile.menuAppearanceHelp,
     nativeLabel: profile.menuNativeLabel,
     transparencyControl: profile.id === "codex",
+  });
+  return { expression, themeId, menuThemes: entries.map(({ id }) => id) };
+}
+
+export async function applySkin({ port, targetIds = null, deps = {}, ...menu }) {
+  const profile = skinProfile(menu.product);
+  const targetAllowlist = normalizeTargetIds(targetIds);
+  const wait = deps.waitForRendererTargets ?? waitForRendererTargets;
+  const Session = deps.Session ?? CdpSession;
+  const { expression, themeId, menuThemes } = await prepareSkinMenu({
+    ...menu,
+    currentVersion: menu.currentVersion ?? deps.currentVersion,
   });
   const classified = await waitForMainTargets(wait, port, profile, {
     timeoutMs: deps.waitTimeoutMs ?? 20_000,
@@ -299,7 +311,7 @@ export async function applySkin({
   return {
     applied: evaluated.succeeded.length,
     themeId,
-    menuThemes: entries.map(({ id }) => id),
+    menuThemes,
     targets: evaluated.succeeded.map(({ id }) => id),
     failed: evaluated.failed.map(({ id }) => id),
     results,

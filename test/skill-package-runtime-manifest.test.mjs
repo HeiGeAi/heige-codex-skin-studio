@@ -52,6 +52,7 @@ test("skill package carries the macOS launcher icon and recursive launcher scrip
         "check-asset-provenance.mjs",
         "package-skill.command",
         "package-skill.mjs",
+        "preview.mjs",
         "skill-package-manifest.json",
         "sync-derived.mjs",
         "sync-llms.mjs",

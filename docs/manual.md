@@ -7,7 +7,7 @@
 一个效率优先的 Codex Desktop 换肤工具。它通过本机回环 CDP 把主题实时注入 Codex 界面，不修改 `app.asar`、应用二进制或签名资源。未来 Codex Desktop 若改变启动参数、renderer 结构或界面选择器，本项目仍可能需要适配。
 
 - **一键切换**：应用皮肤后 Codex 顶部中间出现 🎨 菜单，所有已装主题和原生界面即点即换。预设主题会同步切换 Codex 自身的浅色或深色外观，不再需要进入设置手动搭配。嫌按钮碍眼？菜单底部「隐藏此按钮」把它收成一颗半透明小圆点，点圆点即恢复。
-- **自定义上传**：菜单里选「＋ 自定义图片」直接上传本地图片，自动按图片风格取色（主色、辅色、面板底色、文字色），并根据图片亮度同步 Codex 深浅外观。上传成功后写入本机用户主题库（`%APPDATA%\\HeiGeCodexSkinStudio\\themes` / macOS Application Support），成为正式用户主题，并记入启动器 `selectedThemeId` / `lastNonNativeThemeId`，与内置主题一样可在「皮肤常驻」开启时跨重启复现。再次上传会生成新正式主题（同名同图则幂等覆盖）；「我的主题」中的 × 可删除磁盘主题。只有旧版 `custom-upload` 是 renderer localStorage 本地兼容槽，仍可在原生态下显示；新上传不再以该快捷槽为权威存储。
+- **自定义上传**会按画面亮度和主色选择深浅外观。控制器确认后，菜单新上传的图片会写入本机用户主题库，成为正式用户主题。可在“我的主题”中切换，点行尾的 × 会删除对应磁盘主题。旧版 `custom-upload` 是本地兼容槽，新上传不再以它作为权威存储。没有控制器时，图片最多保存在本机快捷槽，存储不足时仅当前窗口可见。
 - **一张图片就是一个主题**：任意 PNG、JPG、JPEG、WebP 直接生成皮肤（配色 + 背景底图）。
 - **AI 生成主题**：把 Skill 交给 Codex，让它先用生图能力产出主图，再自动做成皮肤，无需额外 API Key。
 - **自带可选 Pet**：安装包内附独立的 `Miku Future` 动画桌面宠物，包含待机、奔跑、挥手、跳跃、等待、审查等动作，不覆盖 Codex 内置宠物，也不会在只安装皮肤时强制启用。
@@ -26,11 +26,37 @@
 | 开发依赖 | `happy-dom` 与 `yazl` 均锁定精确版本，只用于测试与确定性打包 |
 | 自动化验证 | Node、macOS、Windows、安装包与文档门禁，不在文档中写死易过期的测试数量 |
 | 协议 | HeiGeAi 自有代码 [MITNC-1.0](../LICENSE)，外部贡献保留[原许可](../NOTICE.md)，角色素材权利归各自权利人 |
-| 最近更新 | 2026-08-20 |
+| 最近更新 | 2026-12-23 · 5.6.0 候选版 |
+
+## 试色和原生配色
+
+在源码目录运行 `npm run preview`，打开 `output/preview.html`。文件包含本仓库的内置预设，不读取个人主题目录。它在浏览器里用模拟对话展示实际菜单，刷新即清空选择和临时图片。生成预览需要 Node.js 22 或更新版本，无需安装开发依赖。也可直接用 `node scripts/preview.mjs`。
+
+1. 用名称或 ID 搜索，空格、连字符、大小写和全半角的差异不影响结果。筛选项可与搜索同时使用。搜索唯一命中时按 Enter 应用，输入法选词时不会切换。按 Esc 先清空条件，再关闭面板。
+2. 点“自定义图片”试用 PNG、JPEG 或 WebP。关闭面板后，预览页底部的“原生配色”可显示当前主题或刚选图片的配色代码。点击文本框全选，再用系统复制快捷键。
+3. 也可以从[内置配色表](native-themes.md)选一套，或从工具已保存的主题导出。运行 `node src/cli.mjs list` 查看 ID。再运行 `node src/cli.mjs export-native --theme genshin-night`，把示例 ID 换成你选的主题。导出命令只输出一行 `codex-theme-v1:` 代码，不读写剪贴板、不改设置、不启动客户端。主题列表包含本地路径，不宜直接贴到公开问题里。
+4. 先在桌面端设置 → 外观中保存原有配色，再选对应的深色或浅色主题并导入完整一行。若已经启用完整皮肤，先在主题中心切回原生界面，避免皮肤样式盖住配色。导入改变颜色、对比度、默认字体选项、窗口不透明度和代码颜色。恢复时选回原有预设或重新导入已保存的配色。`restore` 只管理工作室的皮肤和常驻状态。
+
+原生代码不含图片、主题名称、文件路径或文案。`system` 主题按背景色亮度选择单个深浅版本。导入功能取决于桌面端版本，详见[外观设置](https://learn.chatgpt.com/docs/reference/settings)和[社区格式说明](https://www.dexthemes.com/reference/codex-theme-format)。
+
+## 诊断与恢复
+
+从完整源码目录执行 `node src/cli.mjs doctor`。命令只读，启动器丢失时也能用。`diagnosis` 描述正在运行的宿主与调试端口，macOS 的 `launcher.status` 单独检查启动器和安装目录。公开反馈前隐藏用户名、应用路径和窗口标识。
+
+| 状态 | 意义与处理 |
+| --- | --- |
+| `not-installed` | 没有工作室安装记录。离线预览和原生配色仍可使用。 |
+| `matched` | 启动器与运行目录版本一致，主要入口存在。应用效果需在客户端另行确认。 |
+| `missing-launcher` | 有运行目录，缺少启动器。需要启动器时用同一套完整包重新安装。 |
+| `missing-runtime` / `incomplete-runtime` | 启动器缺少运行目录或必要文件。先备份个人主题与状态，从可信完整包重新安装。安装前保存桌面端工作。 |
+| `version-mismatch` | 启动器与运行目录来自不同版本，应使用同一完整包恢复。 |
+| `unverified` | 无法确认目录、文件或签名。先核对来源、路径和权限，保留现场。 |
+
+`port-not-cdp` 表示端口有 HTTP 响应但缺少有效调试信息。`port-mismatch` 表示检查端口与启动参数不同。`port-unverified` 表示未能把调试服务与运行的应用对应起来。请先确认实例和端口，不要反复重启。只有已开启调试端口时，才可运行[只读页面巡检](compat-canary.md)。
 
 ## 版本与更新检查
 
-主题中心会显示当前 Skin Studio 版本。只有用户主动点击「检查更新」时，控制器才会访问项目的 GitHub 最新正式 Release；发现新版后可一键复制完整更新指令，粘贴到 Codex 对话中执行。检查功能不会后台联网，也不会自行下载、覆盖文件或重启 Codex。
+主题中心显示当前版本。连接控制器后，点击“检查更新”才会访问 GitHub 最新正式发布信息。发现新版时，可手动复制更新指令。检查本身不会下载文件、覆盖安装或重启应用。
 
 ## macOS 安装与日常操作
 
@@ -144,7 +170,7 @@ Windows 入口位于 `scripts\windows`。安装只写当前用户目录，并创
 "<仓库路径>/scripts/workbuddy-restore.command"                  # 还原原生界面
 ```
 
-`workbuddy-enable-skin.command` 是 `workbuddy-apply.command` 的兼容名，只应用当前会话。Node CLI 的等价写法是任意命令加 `--app workbuddy`，环境变量 `HEIGE_SKIN_APP=workbuddy` 是回退，显式参数优先。
+`workbuddy-enable-skin.command` 只应用当前会话。支持 WorkBuddy 的命令可加 `--app workbuddy`，环境变量 `HEIGE_SKIN_APP=workbuddy` 作为默认值。显式参数优先。
 
 为什么不支持常驻：常驻开关由 renderer 回调本机控制服务完成，控制服务的来源校验只认 `app://-`。WorkBuddy 的 renderer 是 `app.asar` 里的本地 `file://` 页面，请求带的是 `Origin: null`，放行它等于掏空 CSRF 闸门，所以这一版明确拒绝 `set-persistence --app workbuddy`，宁可少个功能，不动安全校验。重启 WorkBuddy 后皮肤消失属预期，重跑一次 apply 即可。
 
@@ -197,6 +223,8 @@ Skill 会优先调用 Codex 当前可用的图片生成能力产出主图，然�
 
 ```bash
 node src/cli.mjs list
+node src/cli.mjs export-native --theme genshin-night
+node src/cli.mjs compat --json
 node src/cli.mjs create --image "/absolute/path/hero.webp" --name "My Skin"
 node src/cli.mjs apply --theme my-skin-id
 node src/cli.mjs enable-skin --theme my-skin-id # 兼容名，只恢复当前会话
@@ -208,7 +236,7 @@ node src/cli.mjs restore
 node src/cli.mjs doctor
 ```
 
-所有命令支持 `--app codex|workbuddy` 选择宿主产品，缺省是 codex；`set-persistence` 在 `--app workbuddy` 下会明确报错，见上方 WorkBuddy 一节。
+支持多产品的命令可以用 `--app codex|workbuddy` 选择宿主。`export-native` 与 `compat` 仅适用于 Codex。WorkBuddy 也不支持 `set-persistence`。
 
 ## 常见问题
 
@@ -222,7 +250,7 @@ node src/cli.mjs doctor
 
 ### 装完 ChatGPT 桌面端提示「Windows 安装未完成」怎么办？
 
-这是 ChatGPT 应用自身的初始化步骤（需要一次性管理员权限），和本工具无关，但不过这一步就用不上皮肤。先试用户实测有效的修法：删除用户目录下的 Codex 配置文件（路径 `C:\Users\你的用户名\.codex\config.toml`，删除前先改名成 `config.toml.bak` 备份），再重启应用。这个文件损坏或含新版本不认的配置项时，初始化会一直失败，且重装也治不了（重装不清用户目录）。仍不行再按顺序排查：弹出的用户账户控制对话框里默认高亮的是「否」，直接回车等于拒绝，要明确点「是」；别用内置 Administrator 账户，换普通管理员账户；如果系统把 UAC 整个关了（EnableLUA=0），授权弹窗永远出不来，先把用户账户控制调回默认档再重试。都不行可以点「继续受限访问」先把应用用起来再跑换肤脚本，受限模式对注入的影响未经实机验证，遇到问题开 Issue 反馈。
+先单独启动 ChatGPT，确认能正常进入应用，再检查换肤。若初始化失败，请保留配置与错误信息，按系统提示或官方支持说明处理。不要为了换肤删除个人配置、放宽系统权限或修改安装包。商店版的回环隔离另见 Windows 章节。
 
 ### 怎么用自己的图片做主题？
 

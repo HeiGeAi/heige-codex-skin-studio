@@ -1,6 +1,6 @@
 ---
 name: heige-codex-skin-studio
-description: Use when 用户希望在 macOS 或 Windows 安装、制作、应用、暂停、恢复或设置 HeiGe Codex Desktop 皮肤常驻，或给腾讯 CodeBuddy 桌面端（WorkBuddy）一次性换肤。
+description: 给 macOS 或 Windows 的 Codex 桌面端导出原生配色，或安装、制作、切换、暂停、恢复和管理 HeiGe 壁纸皮肤。也用于腾讯 WorkBuddy 的一次性换肤。
 ---
 
 # HeiGe Codex Skin Studio
@@ -14,6 +14,12 @@ description: Use when 用户希望在 macOS 或 Windows 安装、制作、应用
 3. `status` 是只读检查。不得用 `apply`、`enable-skin` 或重启来代替状态检查。
 4. 执行启用或完整恢复前，先告知用户 Codex 可能正常重启。以脚本返回的 ACK 或明确错误为准，不把「看到重启」当成成功证据。
 5. 失败后不做无界重试。保留原错误与 `doctor` 输出，再决定下一步。
+
+## 只需要 Codex 原生配色
+
+在解压后的 Skill 根目录，使用可信的 Node.js 22 或更新版本运行 `node payload/src/cli.mjs list` 查找主题 ID，再运行 `node payload/src/cli.mjs export-native --theme genshin-night`。在源码或稳定安装目录中去掉 `payload/`。这条路径无需安装、重启或调试端口。返回完整的单行 `codex-theme-v1:` 配色，避免外发本机主题列表和文件路径。
+
+提醒用户先保存原配色，再到桌面端设置 → 外观选择相应深浅主题，按客户端提供的入口导入。代码包含默认字体、代码颜色、对比度和不透明窗口设置，图片仅供完整换肤使用。用户只要试色时，源码目录的 `npm run preview` 可生成离线预览，解压后的 Skill 不包含该开发脚本。
 
 ## 首次安装
 
@@ -61,11 +67,11 @@ macOS 稳定入口是 `scripts/launch-skin.command`、`scripts/close-skin.comman
 
 ## 内置预设与菜单自定义
 
-默认回退主题是 `miku-488137`。另有 `genshin-dawn`、`genshin-night`、`wuthering-tide`、`wuthering-echo`、`naruto-hokage`、`naruto-sasuke`、`deepspace-dawn`、`deepspace-star`、`dragonball-nimbus`、`dragonball-super-saiyan` 和 `dalao-dianyan`，合计 12 个内置预设。
+默认回退主题是 `miku-488137`。通过 `list` 读取当前版本的可用主题，例如 `caishen-readable`。主题中心支持按名称或 ID 搜索，也可按深浅外观或我的主题筛选。
 
-内置预设会同步 Codex 深浅外观。顶部菜单的「＋ 自定义图片」可选择本地图片、自动压缩取色、判断画面亮度并同步 Codex 外观。菜单新上传会写入本机用户主题库，成为正式用户主题并记入启动器，「我的主题」行尾 × 可删除对应磁盘主题。只有旧版 `custom-upload` 是 renderer 本地兼容槽，新上传不再以该快捷槽作为权威存储。需要从文件或 AI 生成主题时，用 `create` 生成正式主题。
+内置预设会同步 Codex 深浅外观。连接控制器时，菜单新上传的图片经确认后会写入本机用户主题库，成为正式用户主题。“我的主题”行尾的 × 会删除对应磁盘主题。旧版 `custom-upload` 属于本地兼容槽，新上传不再以该快捷槽作为权威存储。没有控制器时按菜单提示区分本机快捷槽与临时选择，不要声称写入了启动器。
 
-主题中心的「阅读增强」默认开启，为最终回复和过程回复增加统一的 90％ 主题自适应半透明底色与对称留白；用户可随时关闭。该偏好保存在 renderer 本地并同步到其他窗口，不改变皮肤常驻状态，不调用后台接口，也不增加模糊、阴影、观察器或滚动监听。
+阅读增强默认开启。Codex 的界面通透度可从 0 调至 100，默认 50 档提供 90％ 的回答背景不透明度。工作室在本地记住这些偏好，跨窗口同步，不改变常驻开关。WorkBuddy 不显示通透度滑杆。
 
 ## 状态与诊断
 
@@ -81,7 +87,7 @@ Windows 只读后台任务状态：
 & "$HOME\.codex\heige-codex-skin-studio\scripts\windows\controller.ps1" -Action status -Port 9341
 ```
 
-注入异常时运行 `doctor`，保留完整 JSON，不循环调用可能触发正常重启的入口。CDP 只允许侦听 `127.0.0.1`，默认端口是 `9341`。
+异常时先运行 `doctor`。macOS 若出现 `launcher.status=missing-runtime`，说明运行目录缺失。此时从完整包的 `payload` 或源码目录运行诊断，不要反复重启应用。调试端口已开启时，可执行 `node src/cli.mjs compat --json` 只读检查 Codex 窗口。保留本地记录，对外分享前隐藏本机路径和标识。CDP 限本机回环 `127.0.0.1`，默认端口 `9341`。
 
 ## 图片与主题
 

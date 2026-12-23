@@ -24,6 +24,7 @@ import { readProcessIdentity, sameProcessIdentity } from "./process-identity.mjs
 export const MACOS_LAUNCHER_NAME = "HeiGe 皮肤启动器";
 export const MACOS_LAUNCHER_BUNDLE_ID = "com.heige.codex-skin-launcher";
 export const MACOS_LAUNCHER_SCHEMA_VERSION = 5;
+const DEFAULT_LAUNCHER_VERSION = "5.6.0";
 const EXECUTABLE_NAME = "HeiGe Skin Launcher";
 const ICON_NAME = "AppIcon.icns";
 const LAUNCHER_LOGO_NAME = "LauncherLogo.png";
@@ -185,7 +186,7 @@ function validateLauncherVersion(value) {
   return value;
 }
 
-export function renderMacosLauncherExecutable(entrypoint, version = "5.5.18") {
+export function renderMacosLauncherExecutable(entrypoint, version = DEFAULT_LAUNCHER_VERSION) {
   return renderMacosLauncherExecutableVersion(
     entrypoint,
     3,
@@ -193,7 +194,7 @@ export function renderMacosLauncherExecutable(entrypoint, version = "5.5.18") {
   );
 }
 
-export function renderMacosLauncherPlist(installRoot, version = "5.5.18") {
+export function renderMacosLauncherPlist(installRoot, version = DEFAULT_LAUNCHER_VERSION) {
   installRoot = assertAbsolutePath(installRoot, "installRoot");
   version = validateLauncherVersion(version);
   return `<?xml version="1.0" encoding="UTF-8"?>
@@ -681,6 +682,64 @@ async function validateAttributedBundle(appPath, expected = null) {
       `launcher 目标归属校验失败，不是完整的 generated bundle：${cause?.message ?? "unknown"}`,
       { cause },
     );
+  }
+}
+
+// Read-only metadata check. Never start a launcher, follow an install path
+// supplied by an unknown bundle, or create the directories being diagnosed.
+export async function inspectMacosLauncherInstallation({ home }) {
+  let launcherVersion = null;
+  let runtimeVersion = null;
+  const report = (status, message) => ({ status, launcherVersion, runtimeVersion, message });
+  const unverified = () => report("unverified", "无法核实启动器或安装目录的归属，请先检查路径和签名。");
+  try {
+    const applications = join(assertAbsolutePath(home, "home"), "Applications");
+    const parent = join(home, ".codex");
+    for (const directory of [applications, parent]) {
+      const info = await pathInfo(directory);
+      if (info && !info.isDirectory()) return unverified();
+    }
+    const app = join(applications, MACOS_LAUNCHER_NAME + ".app");
+    const installRoot = join(parent, GENERATOR_ID);
+    const rootInfo = await pathInfo(installRoot);
+    if (rootInfo && !rootInfo.isDirectory()) return unverified();
+    if (!await pathInfo(app)) {
+      return rootInfo
+        ? report("missing-launcher", "安装目录存在，但未找到皮肤启动器。")
+        : report("not-installed", "未检测到本机安装，仍可使用原生配色。");
+    }
+    const bundle = await validateAttributedBundle(app);
+    if (bundle.installRoot !== installRoot) return unverified();
+    launcherVersion = bundle.version;
+    if (!rootInfo) {
+      return report("missing-runtime", "启动器仍在，但运行目录缺失。请从可信的完整包重新安装，启动器自身无法补齐文件。");
+    }
+    try {
+      await requireStableEntrypoint(installRoot);
+      for (const name of ["src", "scripts/lib"]) await requireRealDirectory(join(installRoot, name), name);
+      for (const name of [
+        "src/cli.mjs", "scripts/lib/run-cli.zsh", "scripts/launcher-state.command",
+        "scripts/close-skin.command", "scripts/repair-skin.command", "package.json",
+      ]) {
+        const info = await lstat(join(installRoot, name));
+        if (!info.isFile()) return unverified();
+        if (name.startsWith("scripts/") && !(info.mode & 0o111)) {
+          return report("incomplete-runtime", "启动器脚本缺少执行权限，请从可信的完整包重新安装。");
+        }
+      }
+      const { text } = await readSmallRegular(join(installRoot, "package.json"), "package.json");
+      const metadata = JSON.parse(text);
+      if (metadata.name !== GENERATOR_ID) return unverified();
+      runtimeVersion = validateLauncherVersion(metadata.version);
+    } catch (error) {
+      if (error.code !== "ENOENT") return unverified();
+      return report("incomplete-runtime", "启动器所需的文件不完整，请从可信的完整包重新安装。");
+    }
+    return launcherVersion === runtimeVersion
+      ? report("matched", "启动器版本与运行目录一致，已找到所需入口。")
+      : report("version-mismatch", "启动器与运行目录版本不同，请使用同一个完整包重新安装。");
+  } catch {
+    return unverified();
   }
 }
 

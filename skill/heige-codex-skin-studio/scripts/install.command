@@ -93,14 +93,22 @@ else
   fi
 fi
 
+install_failed() {
+  local exit_code="$1" cli="$SOURCE/src/cli.mjs"
+  print -ru2 -- "安装未完成，可用包内的只读命令排查。"
+  print -ru2 -- "  ${(qq)NODE} ${(qq)cli} doctor"
+  print -ru2 -- "  ${(qq)NODE} ${(qq)cli} status"
+  exit "$exit_code"
+}
+
 if [[ "$(uname -s)" == "Darwin" ]]; then
   "$NODE" "$SOURCE/src/macos-install-coordinator.mjs" \
     --source "$SOURCE" \
-    --target "$TARGET"
+    --target "$TARGET" || install_failed "$?"
 else
   "$NODE" "$SOURCE/src/install-transaction.mjs" install \
     --source "$SOURCE" \
-    --target "$TARGET"
+    --target "$TARGET" || install_failed "$?"
 fi
 
 echo "HeiGe Codex Skin Studio 已安装到：$TARGET"

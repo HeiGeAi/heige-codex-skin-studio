@@ -1,5 +1,6 @@
 import { TRANSPARENCY } from "./skin-css.mjs";
 import { HEX_COLOR } from "./constants.mjs";
+import { productProfile } from "./products.mjs";
 import { RESOURCE_LIMITS } from "./resource-limits.mjs";
 import { THEME_CENTER_STYLE } from "./theme-center-style.mjs";
 
@@ -24,10 +25,8 @@ export const CSS_SENTINELS = {
   text: "#0a0b0c",
 };
 
-// 缺省文案 = Codex 原字。任何没显式传的调用路径，菜单文案跟改造前一字不差。
-const DEFAULT_APPEARANCE_HELP =
-  "字体颜色显示不对？这通常是 Codex 本体的外观配色不匹配。点击左下角头像👉设置👉外观👉选择 浅色/深色 主题✅即可。";
-const DEFAULT_NATIVE_LABEL = "原生 Codex";
+const DEFAULT_APPEARANCE_HELP = productProfile().menuAppearanceHelp;
+const DEFAULT_NATIVE_LABEL = productProfile().menuNativeLabel;
 
 function normalizeControl(control) {
   if (control === undefined || control === null) return null;
@@ -74,6 +73,105 @@ function normalizeControl(control) {
   };
 }
 
+// Serialized with the renderer script. Keep search state local to this
+// dialog and use the original cards so selection and deletion stay intact.
+function createThemeFinder({ rows, listen, customSection, builtInHeading, themeGrid }) {
+  const make = (tag, role, text) => {
+    const element = document.createElement(tag);
+    element.dataset.heigeRole = role;
+    if (tag === "button") element.type = "button";
+    if (text) element.textContent = text;
+    return element;
+  };
+  const toolbar = make("div", "theme-toolbar");
+  const search = make("input", "theme-search");
+  search.type = "search";
+  search.maxLength = 120;
+  search.autocomplete = "off";
+  search.spellcheck = false;
+  search.placeholder = "搜索主题名称或 ID";
+  search.setAttribute("aria-label", search.placeholder);
+  const filters = make("div", "theme-filters");
+  filters.setAttribute("role", "group");
+  filters.setAttribute("aria-label", "筛选主题");
+  const count = make("span", "theme-count");
+  count.setAttribute("role", "status");
+  toolbar.append(search, filters, count);
+  const empty = make("div", "theme-empty");
+  const emptyText = make("span", "theme-empty-text");
+  const reset = make("button", "theme-reset", "显示全部");
+  empty.append(emptyText, reset);
+
+  const index = new WeakMap();
+  const normalize = (s) => s.normalize("NFKC").toLowerCase().replace(/[\s·_-]+/g, "");
+  const register = (card, theme) => {
+    index.set(card, {
+      name: normalize(theme.name),
+      id: normalize(card.dataset.heigeThemeId),
+      appearance: theme.appearance,
+    });
+    card.title = theme.name;
+  };
+  let filter = "all";
+  let single = null;
+  const refresh = () => {
+    const query = normalize(search.value);
+    let builtIn = 0;
+    let custom = 0;
+    for (const card of rows.values()) {
+      const item = index.get(card);
+      if (!item) continue; // Native mode is always available.
+      const user = card.parentElement !== themeGrid;
+      const matches = (filter === "all" || (filter === "user" ? user : item.appearance === filter))
+        && (item.name.includes(query) || item.id.includes(query));
+      // Hide the entire user row, including its delete button.
+      (user ? card.parentElement : card).hidden = !matches;
+      if (!matches) continue;
+      if (user) custom++;
+      else builtIn++;
+      single = card;
+    }
+    const total = custom + builtIn;
+    if (total !== 1) single = null;
+    count.textContent = total + " 套";
+    empty.hidden = total !== 0;
+    emptyText.textContent = filter === "user" && !query ? "还没添加自己的图片" : "没找到匹配的主题";
+    customSection.hidden = custom === 0;
+    builtInHeading.hidden = themeGrid.hidden = builtIn === 0;
+    for (const option of filters.children) {
+      option.setAttribute("aria-pressed", String(option.dataset.filter === filter));
+    }
+  };
+  for (const [id, label] of [["all", "全部"], ["light", "浅色"], ["dark", "深色"], ["user", "我的"]]) {
+    const option = make("button", "theme-filter", label);
+    option.dataset.filter = id;
+    listen(option, "click", () => { filter = id; refresh(); });
+    filters.appendChild(option);
+  }
+  const clear = () => {
+    if (!search.value && filter === "all") return false;
+    filter = "all";
+    search.value = "";
+    refresh();
+    return true;
+  };
+  listen(reset, "click", () => { clear(); search.focus(); });
+  listen(search, "input", refresh);
+  listen(search, "keydown", (event) => {
+    if (event.isComposing || event.keyCode === 229) {
+      event.stopPropagation();
+      return;
+    }
+    if (event.key === "Tab" || event.key === "Escape") return;
+    event.stopPropagation();
+    if (event.key === "Enter") {
+      event.preventDefault();
+      if (!event.repeat && normalize(search.value) && single && !single.disabled) single.click();
+    }
+  });
+  return { toolbar, empty, search, register, refresh, clear };
+}
+
 export function buildSkinMenuScript({
   entries,
   activeId,
@@ -81,6 +179,8 @@ export function buildSkinMenuScript({
   menuId,
   currentVersion,
   cssTemplate = "",
+  darkCssTemplate = cssTemplate,
+  previewOnly = false,
   preferStored = false,
   control = null,
   appearanceHelp = DEFAULT_APPEARANCE_HELP,
@@ -149,6 +249,7 @@ export function buildSkinMenuScript({
     activeId,
     themes,
     cssTemplate,
+    darkCssTemplate,
     sentinels: CSS_SENTINELS,
     customId: "custom-upload",
     storageKey: "heigeCodexCustomTheme",
@@ -162,10 +263,11 @@ export function buildSkinMenuScript({
     selectedKey: "heigeCodexSkinSelected",
     nativeSel: "__heige_native__",
     preferStored,
-    control: normalizeControl(control),
+    previewOnly: previewOnly === true,
+    control: previewOnly === true ? null : normalizeControl(control),
     limits: RESOURCE_LIMITS,
     themeCenterStyle: THEME_CENTER_STYLE,
-  });
+  }).replaceAll("<", "\\u003c");
   const previewParserSource = previewFromGeneratedCss.toString();
 
   return `(() => {
@@ -357,20 +459,22 @@ export function buildSkinMenuScript({
   title.style.cssText = "margin:0;font-size:19px;line-height:1.2;letter-spacing:-.02em;";
   const description = document.createElement("p");
   description.id = data.menuId + "-description";
-  description.textContent = "换个背景，也换个工作心情";
-  description.style.cssText = "margin:3px 0 0;font-size:11px;color:rgba(23,52,79,.62);";
+  description.textContent = "搜索只剩一套主题时，按回车应用。按 Esc 清空筛选，再按一次关闭。";
+  description.hidden = true;
   headerCopy.append(title, description);
   const saveState = document.createElement("div");
   saveState.dataset.heigeRole = "save-state";
-  saveState.dataset.state = "saved";
+  const hasController = data.control?.available === true;
+  const localStatus = data.previewOnly ? "离线预览" : "本次会话";
+  saveState.dataset.state = hasController ? "saved" : "local";
   saveState.setAttribute("aria-live", "polite");
-  saveState.textContent = "已保存";
+  saveState.textContent = hasController ? "已保存" : localStatus;
   const closeButton = document.createElement("button");
   closeButton.type = "button";
   closeButton.dataset.heigeRole = "theme-center-close";
   closeButton.setAttribute("aria-label", "关闭主题中心");
   closeButton.textContent = "\\u00d7";
-  closeButton.style.cssText = "width:34px;height:34px;padding:0;border:1px solid rgba(23,77,102,.12);border-radius:50%;background:rgba(255,255,255,.68);color:#17344f;cursor:pointer;font-size:22px;line-height:30px;";
+  closeButton.style.cssText = "flex:none;width:34px;height:34px;padding:0;border:1px solid var(--gallery-line);border-radius:50%;background:var(--gallery-card);color:inherit;cursor:pointer;font-size:22px;line-height:30px;";
   const headerActions = document.createElement("div");
   headerActions.style.cssText = "display:flex;align-items:center;gap:10px;";
   headerActions.append(saveState, closeButton);
@@ -399,7 +503,8 @@ export function buildSkinMenuScript({
   updateButton.type = "button";
   updateButton.dataset.heigeRole = "update-check";
   updateButton.textContent = "检查更新";
-  updateButton.disabled = data.control?.available !== true;
+  updateButton.disabled = !hasController;
+  updateButton.hidden = !hasController;
   updateBar.append(versionText, updateButton);
   const appearanceHelp = document.createElement("aside");
   appearanceHelp.dataset.heigeRole = "appearance-help";
@@ -422,7 +527,11 @@ export function buildSkinMenuScript({
   builtInHeading.style.cssText = "margin:0 0 9px;font-size:13px;";
   const themeGrid = document.createElement("section");
   themeGrid.dataset.heigeRole = "theme-grid";
-  scroll.append(currentHero, updateBar, appearanceHelp, quickActions, customSection, builtInHeading, themeGrid);
+  const rows = new Map();
+  const finder = (${createThemeFinder.toString()})({ rows, listen, customSection, builtInHeading, themeGrid });
+  currentHero.appendChild(quickActions);
+  scroll.append(currentHero, finder.toolbar, customSection, builtInHeading, themeGrid,
+    finder.empty, updateBar, appearanceHelp);
   const footer = document.createElement("footer");
   footer.dataset.heigeRole = "theme-center-footer";
   panel.append(header, scroll, footer);
@@ -505,11 +614,11 @@ export function buildSkinMenuScript({
   const readabilityTitle = document.createElement("div");
   readabilityTitle.id = data.menuId + "-readability-title";
   readabilityTitle.textContent = "阅读增强";
-  readabilityTitle.style.cssText = "font-weight:750;letter-spacing:.01em;color:#17344f;";
+  readabilityTitle.style.cssText = "font-weight:750;letter-spacing:.01em;";
   const readabilityState = document.createElement("div");
   readabilityState.id = data.menuId + "-readability-state";
   readabilityState.dataset.heigeRole = "readability-state";
-  readabilityState.style.cssText = "margin-top:1px;font-size:11px;color:rgba(23,52,79,.68);";
+  readabilityState.style.cssText = "margin-top:1px;font-size:11px;color:var(--gallery-muted);";
   readabilityCopy.append(readabilityTitle, readabilityState);
   const readabilitySwitch = document.createElement("button");
   readabilitySwitch.type = "button";
@@ -571,20 +680,31 @@ export function buildSkinMenuScript({
     button.setAttribute("aria-label", hidden ? "显示主题入口" : "打开主题中心");
     writePanelOpen(next);
     if (next) closeButton.focus();
-    else if (focusTrigger) button.focus();
+    else {
+      finder.clear();
+      scroll.scrollTop = 0;
+      panel.scrollTop = 0;
+      if (focusTrigger) button.focus();
+    }
   };
   listen(panel, "focusin", (event) => {
     event.target?.scrollIntoView?.({ block: "nearest" });
   });
   listen(panel, "keydown", (event) => {
+    if (event.isComposing || event.keyCode === 229) return;
     if (event.key === "Escape") {
       event.preventDefault();
       event.stopPropagation();
+      if (finder.clear()) {
+        finder.search.focus();
+        return;
+      }
       setPanelOpen(false, { focusTrigger: true });
       return;
     }
     if (event.key !== "Tab") return;
-    const focusable = [...panel.querySelectorAll("button:not([disabled]),[tabindex='0']")];
+    const focusable = [...panel.querySelectorAll("button,input,[tabindex='0']")]
+      .filter((element) => !element.disabled && !element.closest("[hidden]") && element.tabIndex !== -1);
     if (focusable.length === 0) return;
     const first = focusable[0];
     const last = focusable.at(-1);
@@ -601,7 +721,6 @@ export function buildSkinMenuScript({
     if (event.target === backdrop) setPanelOpen(false, { focusTrigger: true });
   });
 
-  const rows = new Map();
   const paint = (id) => {
     for (const [rowId, item] of rows) {
       const selected = rowId === id || (id === data.nativeSel && rowId === null);
@@ -652,6 +771,7 @@ export function buildSkinMenuScript({
     card.type = "button";
     card.dataset.heigeRole = "theme-option";
     card.dataset.heigeThemeId = theme.id;
+    finder.register(card, theme);
     card.setAttribute("aria-pressed", "false");
     const preview = themePreview({
       dataUrl: theme.dataUrl ?? previewFromGeneratedCss(theme.css),
@@ -659,7 +779,7 @@ export function buildSkinMenuScript({
       label: theme.name + " 主题预览",
     });
     preview.style.backgroundPosition = thumbnailFocus.x + "% " + thumbnailFocus.y + "%";
-    preview.style.backgroundSize = thumbnailZoom + "% auto";
+    preview.style.backgroundSize = thumbnailZoom === 100 ? "cover" : thumbnailZoom + "% auto";
     const copy = document.createElement("span");
     copy.dataset.heigeRole = "theme-card-copy";
     copy.style.cssText = "align-self:center;min-width:0;";
@@ -668,7 +788,7 @@ export function buildSkinMenuScript({
     name.style.cssText = "display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;";
     const id = document.createElement("small");
     id.textContent = theme.id.toUpperCase().replaceAll("-", " ");
-    id.style.cssText = "display:block;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:9px;letter-spacing:.08em;opacity:.58;";
+    id.style.cssText = "display:block;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;letter-spacing:.04em;color:var(--gallery-muted);";
     const colors = document.createElement("span");
     colors.dataset.heigeRole = "theme-color-dots";
     colors.style.cssText = "display:flex;gap:4px;margin-top:7px;";
@@ -754,12 +874,18 @@ export function buildSkinMenuScript({
     return true;
   };
   let publishUserThemeToLauncher = async (theme) => {
+    if (data.previewOnly) {
+      applyCustomTheme(theme);
+      showUploadAlert("已从图片取色，关闭面板即可查看原生配色。刷新后清空图片。", "success");
+      return false;
+    }
     const persisted = saveCustom(theme);
+    unsavedCustom = persisted ? null : theme;
     applyCustomTheme(theme);
     showUploadAlert(
       persisted
-        ? "控制通道不可用：自定义图仅保存在本机快捷槽，未写入启动器。"
-        : "控制通道不可用，且本地存储不足；本次外观已应用但重启后可能丢失。",
+        ? "图片仅保存在本机快捷槽，未写入启动器。"
+        : "本地存储不足，图片仅在当前窗口生效。",
       persisted ? "warning" : "error",
     );
     return false;
@@ -773,6 +899,7 @@ export function buildSkinMenuScript({
     if (existing) {
       const card = rows.get(theme.id);
       if (card) {
+        finder.register(card, theme);
         card.querySelector('[data-heige-role="theme-card-copy"] strong').textContent = theme.name;
         const preview = card.querySelector('[data-heige-role="theme-preview"]');
         const previewUrl = theme.dataUrl ?? previewFromGeneratedCss(theme.css);
@@ -782,7 +909,6 @@ export function buildSkinMenuScript({
       }
       existing.querySelector('[data-heige-role="user-theme-delete"]')
         ?.setAttribute("aria-label", "删除自定义主题：" + theme.name);
-      customSection.hidden = false;
       return;
     }
     const themeRow = createThemeCard(theme, () => {
@@ -809,7 +935,6 @@ export function buildSkinMenuScript({
     });
     wrap.append(themeRow, del);
     customGrid.appendChild(wrap);
-    customSection.hidden = false;
   };
 
   for (const theme of themes) {
@@ -823,6 +948,7 @@ export function buildSkinMenuScript({
       themeGrid.appendChild(themeRow);
     }
   }
+  finder.refresh();
 
   // ---- 自定义图片：本地选图 -> 压缩 -> 取色 -> 生成 CSS -> 持久化 ----
   const imageError = (message) => new Error(message);
@@ -987,13 +1113,16 @@ export function buildSkinMenuScript({
       (error) => finish(reject, error),
     );
   });
-  const buildCustomCss = (dataUrl, colors, themeId = data.customId) => data.cssTemplate
-    .split(data.sentinels.hero).join(dataUrl)
-    .split(data.sentinels.accent).join(colors.accent)
-    .split(data.sentinels.secondary).join(colors.secondary)
-    .split(data.sentinels.surface).join(colors.surface)
-    .split(data.sentinels.text).join(colors.text)
-    .split(data.sentinels.id).join(themeId);
+  // Match the fixed placeholders once. An actual palette value can itself
+  // equal another placeholder, and image bytes must never be rescanned.
+  const cssPlaceholders = new RegExp(Object.values(data.sentinels).join("|"), "g");
+  const buildCustomCss = ({ dataUrl, colors, appearance }, themeId = data.customId) => {
+    const template = (appearance ?? appearanceFromColors(colors)) === "dark"
+      ? data.darkCssTemplate : data.cssTemplate;
+    const values = { ...colors, hero: dataUrl, id: themeId };
+    const replacements = new Map(Object.entries(data.sentinels).map(([key, token]) => [token, values[key]]));
+    return template.replace(cssPlaceholders, (token) => replacements.get(token));
+  };
 
   const hex = (r, g, b) => "#" + [r, g, b].map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0")).join("");
   const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
@@ -1050,19 +1179,28 @@ export function buildSkinMenuScript({
   };
 
   let currentCustom = null;   // 内存态：save 失败时仍以它为准，不被 localStorage 里的旧图覆盖
+  let unsavedCustom = null;
+  let delayedSaveNotice = null;
   const paintSaveState = (state, message) => {
+    // A new action supersedes the old minimum display time for "saving".
+    if (delayedSaveNotice !== null) {
+      clearLater(delayedSaveNotice);
+      delayedSaveNotice = null;
+    }
     saveState.dataset.state = state;
     saveState.textContent = message;
   };
   paintCurrentTheme = (themeId) => {
+    if (!hasController && themeId !== data.customId) paintSaveState("local", localStatus);
     const theme = themes.find((candidate) => candidate.id === themeId);
     const custom = themeId === data.customId
       ? currentCustom ?? loadCustom()
-      : (theme ? null : currentCustom);
+      : null;
     const preview = theme
       ? (theme.dataUrl ?? previewFromGeneratedCss(theme.css))
       : custom?.dataUrl ?? null;
     currentHero.dataset.themeId = themeId;
+    panel.dataset.appearance = effectiveAppearance(theme?.appearance ?? custom?.appearance ?? "system");
     const previewFocus = theme?.previewFocus ?? { x: 50, y: 50 };
     const thumbnailFocus = theme?.thumbnailFocus ?? { x: 50, y: 50 };
     const thumbnailZoom = theme?.thumbnailZoom ?? 100;
@@ -1090,7 +1228,7 @@ export function buildSkinMenuScript({
     triggerPreview.style.backgroundPosition = theme === undefined
       ? "center"
       : thumbnailFocus.x + "% " + thumbnailFocus.y + "%";
-    triggerPreview.style.backgroundSize = theme === undefined
+    triggerPreview.style.backgroundSize = theme === undefined || thumbnailZoom === 100
       ? "cover"
       : thumbnailZoom + "% auto";
     triggerPreview.style.backgroundImage = triggerUrl === null
@@ -1102,12 +1240,20 @@ export function buildSkinMenuScript({
     if (!alive()) return;
     currentCustom = theme;
     applyCodexAppearance(theme.appearance ?? appearanceFromColors(theme.colors));
-    style.textContent = buildCustomCss(theme.dataUrl, theme.colors);
+    style.textContent = buildCustomCss(theme);
     document.documentElement.dataset.heigeCodexSkin = data.customId;
     ensureCustomRow(theme);
     paint(data.customId);
     paintCurrentTheme(data.customId);
+    if (data.previewOnly) {
+      paintSaveState("local", "刷新即清空");
+      return;
+    }
     // 自定义是 renderer 本地快捷槽，永不写入启动器 selectedThemeId / lastNonNativeThemeId。
+    if (theme === unsavedCustom) {
+      paintSaveState("error", "本次生效 · 未保存");
+      return;
+    }
     paintSaveState("local", "仅本机快捷 · 未写入启动器");
     if (persist) writeSelected(data.customId);
     if (broadcast) publish("theme", data.customId);
@@ -1119,12 +1265,13 @@ export function buildSkinMenuScript({
   const removeLegacyCustomRow = () => {
     try { localStorage.removeItem(data.storageKey); } catch {}
     currentCustom = null;
+    unsavedCustom = null;
     customRowContainer?.remove();
     rows.delete(data.customId);
     customRow = null;
     customRowContainer = null;
     customDelete = null;
-    if (customGrid.childElementCount === 0) customSection.hidden = true;
+    finder.refresh();
   };
   // publish 成功后立刻把正式用户主题插进「我的主题」，不依赖 reinject。
   const upsertPublishedUserTheme = (source, themeId) => {
@@ -1142,7 +1289,7 @@ export function buildSkinMenuScript({
       accent: source.colors.accent,
       appearance,
       colors: source.colors,
-      css: buildCustomCss(source.dataUrl, source.colors, themeId),
+      css: buildCustomCss(source, themeId),
       dataUrl: source.dataUrl,
     };
     const index = themes.findIndex((candidate) => candidate.id === themeId);
@@ -1150,6 +1297,7 @@ export function buildSkinMenuScript({
     else themes.push(entry);
     removeLegacyCustomRow();
     mountUserThemeRow(entry);
+    finder.refresh();
     return entry;
   };
   const deleteCustom = () => {
@@ -1160,6 +1308,8 @@ export function buildSkinMenuScript({
   };
   const ensureCustomRow = (theme) => {
     if (customRow) {
+      finder.register(customRow, theme);
+      finder.refresh();
       customRow.querySelector('[data-heige-role="theme-card-copy"] strong').textContent = theme.name;
       customRow.querySelector('[data-heige-role="theme-preview"]').style.backgroundImage =
         "url(" + JSON.stringify(theme.dataUrl) + ")";
@@ -1169,6 +1319,7 @@ export function buildSkinMenuScript({
     customRow = createThemeCard({
       id: data.customId,
       name: theme.name,
+      appearance: theme.appearance,
       dataUrl: theme.dataUrl,
       colors: theme.colors,
       css: "",
@@ -1176,7 +1327,7 @@ export function buildSkinMenuScript({
       const next = currentCustom ?? loadCustom() ?? theme;
       if (!next) return;
       // 控制通道可用时：旧本机快捷槽点击改为写入启动器，不再停留在「仅本机快捷」。
-      if (data.control?.available === true) {
+      if (hasController) {
         void publishUserThemeToLauncher(next);
         return;
       }
@@ -1199,8 +1350,8 @@ export function buildSkinMenuScript({
     customRowContainer.style.cssText = "display:grid;grid-template-columns:minmax(0,1fr) 30px;align-items:center;gap:4px;margin-bottom:18px;";
     customRowContainer.append(customRow, customDelete);
     customGrid.appendChild(customRowContainer);
-    customSection.hidden = false;
     rows.set(data.customId, customRow);
+    finder.refresh();
   };
 
   const loadCustom = () => {
@@ -1235,13 +1386,12 @@ export function buildSkinMenuScript({
   uploadAlert.setAttribute("aria-live", "polite");
   uploadAlert.setAttribute("aria-busy", "false");
   uploadAlert.hidden = true;
-  uploadAlert.style.cssText = "margin:6px 4px;padding:7px 8px;border-radius:7px;background:rgba(187,72,50,.10);font-size:11px;line-height:1.5;color:#713a31;white-space:pre-line;";
+  uploadAlert.style.cssText = "margin:6px 4px;padding:7px 8px;border-radius:7px;font-size:12px;line-height:1.5;white-space:pre-line;";
   scroll.insertBefore(uploadAlert, customSection);
   const showUploadAlert = (message, kind = "error") => {
     assertCurrent();
     uploadAlert.textContent = String(message).replace(/[\\r\\n\\t]+/g, " ").slice(0, 180);
-    uploadAlert.style.background = kind === "success" ? "rgba(26,132,103,.10)" : kind === "warning" ? "rgba(191,128,24,.12)" : "rgba(187,72,50,.10)";
-    uploadAlert.style.color = kind === "success" ? "#175f4d" : kind === "warning" ? "#714d16" : "#713a31";
+    uploadAlert.dataset.kind = kind;
     uploadAlert.hidden = false;
   };
   const hideUploadAlert = () => {
@@ -1436,7 +1586,7 @@ export function buildSkinMenuScript({
   let applyRemotePersistence = () => false;
   let controlRequest = null;
   let themePending = false;
-  if (data.control?.available === true) {
+  if (hasController) {
     const section = document.createElement("section");
     section.dataset.heigeRole = "persistence-section";
     section.style.cssText = "display:flex;align-items:center;flex:1;min-width:0;";
@@ -1448,11 +1598,11 @@ export function buildSkinMenuScript({
     const headingTitle = document.createElement("div");
     headingTitle.id = data.menuId + "-persistence-title";
     headingTitle.textContent = "皮肤常驻";
-    headingTitle.style.cssText = "font-weight:750;letter-spacing:.01em;color:#17344f;";
+    headingTitle.style.cssText = "font-weight:750;letter-spacing:.01em;";
     const headingState = document.createElement("div");
     headingState.id = data.menuId + "-persistence-state";
     headingState.dataset.heigeRole = "persistence-state";
-    headingState.style.cssText = "margin-top:1px;font-size:11px;color:rgba(23,52,79,.68);";
+    headingState.style.cssText = "margin-top:1px;font-size:11px;color:var(--gallery-muted);";
     headingCopy.append(headingTitle, headingState);
 
     const persistenceSwitch = document.createElement("button");
@@ -1481,11 +1631,11 @@ export function buildSkinMenuScript({
     confirmation.setAttribute("aria-describedby", helper.id);
     confirmation.setAttribute("aria-busy", "false");
     confirmation.hidden = true;
-    confirmation.style.cssText = "padding:12px;border:1px solid rgba(187,72,50,.24);border-radius:12px;background:rgba(255,244,240,.96);";
+    confirmation.style.cssText = "padding:12px;border:1px solid var(--gallery-line);border-radius:12px;background:var(--gallery-card);";
     const confirmationText = document.createElement("div");
     confirmationText.id = data.menuId + "-persistence-confirmation-text";
     confirmationText.textContent = "确认关闭常驻？本次会话仍继续使用皮肤，下次启动将恢复原生界面。";
-    confirmationText.style.cssText = "font-size:11px;line-height:1.55;color:#713a31;";
+    confirmationText.style.cssText = "font-size:12px;line-height:1.55;color:var(--gallery-ink);";
     confirmation.setAttribute("aria-labelledby", confirmationText.id);
     const confirmationActions = document.createElement("div");
     confirmationActions.style.cssText = "display:flex;justify-content:flex-end;gap:7px;margin-top:8px;";
@@ -1493,7 +1643,7 @@ export function buildSkinMenuScript({
     cancel.type = "button";
     cancel.dataset.heigeRole = "persistence-cancel";
     cancel.textContent = "取消";
-    cancel.style.cssText = "padding:4px 9px;border:1px solid rgba(23,52,79,.18);border-radius:6px;background:#fff;color:#17344f;cursor:pointer;";
+    cancel.style.cssText = "padding:4px 9px;border:1px solid var(--gallery-line);border-radius:6px;background:var(--gallery-panel);color:var(--gallery-ink);cursor:pointer;";
     const confirm = document.createElement("button");
     confirm.type = "button";
     confirm.dataset.heigeRole = "persistence-confirm";
@@ -1507,7 +1657,7 @@ export function buildSkinMenuScript({
     alert.setAttribute("role", "alert");
     alert.setAttribute("aria-live", "polite");
     alert.hidden = true;
-    alert.style.cssText = "padding:10px 12px;border-radius:12px;background:rgba(248,252,255,.96);font-size:11px;line-height:1.5;color:#17344f;white-space:pre-line;";
+    alert.style.cssText = "padding:10px 12px;border-radius:12px;font-size:12px;line-height:1.5;white-space:pre-line;";
 
     section.append(heading, helper, confirmation, alert);
     footer.appendChild(section);
@@ -1539,14 +1689,23 @@ export function buildSkinMenuScript({
       return true;
     };
 
+    let alertTimer = null;
+    const hideAlert = () => {
+      assertCurrent();
+      if (alertTimer !== null) clearLater(alertTimer);
+      alertTimer = null;
+      alert.hidden = true;
+      alert.textContent = "";
+    };
     const showAlert = (message, kind = "error") => {
       assertCurrent();
+      if (alertTimer !== null) clearLater(alertTimer);
+      alertTimer = null;
       alert.textContent = message;
-      alert.style.background = kind === "success" ? "rgba(26,132,103,.10)" : "rgba(187,72,50,.10)";
-      alert.style.color = kind === "success" ? "#175f4d" : "#713a31";
+      alert.dataset.kind = kind;
       alert.hidden = false;
+      if (kind === "success") alertTimer = later(hideAlert, 4500);
     };
-    const hideAlert = () => { assertCurrent(); alert.hidden = true; alert.textContent = ""; };
     const paintPersistence = () => {
       assertCurrent();
       persistenceSwitch.setAttribute("aria-checked", String(persistenceEnabled));
@@ -1657,7 +1816,7 @@ export function buildSkinMenuScript({
       rows.delete(themeId);
       const index = themes.findIndex((candidate) => candidate.id === themeId);
       if (index >= 0) themes.splice(index, 1);
-      if (customGrid.childElementCount === 0 && !customRow) customSection.hidden = true;
+      finder.refresh();
     };
     const receiveThemeSelectionResult = (result) => {
       assertCurrent();
@@ -1956,7 +2115,8 @@ export function buildSkinMenuScript({
           paintSaveState("saved", savedLabel);
           showAlert(savedAlert, "success");
         } else {
-          later(() => {
+          delayedSaveNotice = later(() => {
+            delayedSaveNotice = null;
             if (!isCurrent()) return;
             paintSaveState("saved", savedLabel);
             showAlert(savedAlert, "success");
@@ -2077,7 +2237,7 @@ export function buildSkinMenuScript({
             // 等待 ACK 期间保留本机快捷预览，避免「我的主题」先空一截。
             currentCustom = theme;
             ensureCustomRow(theme);
-            style.textContent = buildCustomCss(theme.dataUrl, theme.colors);
+            style.textContent = buildCustomCss(theme);
             applyCodexAppearance(theme.appearance ?? appearanceFromColors(theme.colors));
             paintCurrentTheme(data.customId);
             showUploadAlert("正在等待后台确认写入启动器…", "success");

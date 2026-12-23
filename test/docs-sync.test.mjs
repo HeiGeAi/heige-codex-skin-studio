@@ -31,6 +31,29 @@ test("llms-full is generated from llms summary plus README", async () => {
     encoding: "utf8",
   });
 });
+test("source docs and the packaged skill distinguish preview, palette export and full installation", async () => {
+  const pkg = JSON.parse(await publicDoc("package.json"));
+  assert.equal(pkg.scripts.preview, "node scripts/preview.mjs");
+  const manual = await publicDoc("docs/manual.md");
+  const colorGuide = manual.split("## 试色和原生配色")[1]?.split("\n## ")[0] ?? "";
+  assert.ok(colorGuide.includes("`node src/cli.mjs list`"), "the list command must copy as one line");
+  assert.ok(colorGuide.includes("`node src/cli.mjs export-native --theme genshin-night`"));
+  assert.ok(!colorGuide.includes("cli.mjs compat"), "preview and color export do not require CDP");
+  for (const path of ["README.md", "README.en.md", "docs/manual.md"]) {
+    const text = await publicDoc(path);
+    assert.match(text, /npm run preview/);
+    assert.match(text, /output\/preview\.html/);
+    assert.match(text, /(?:docs\/)?native-themes\.md/);
+    assert.match(text, /export-native --theme/);
+  }
+  for (const file of ["SKILL.md", "README.md"]) {
+    const text = await publicDoc("skill/heige-codex-skin-studio/" + file);
+    assert.match(text, /node payload\/src\/cli\.mjs list/);
+    assert.match(text, /node payload\/src\/cli\.mjs export-native --theme/);
+    assert.doesNotMatch(text, /\d+\s*个内置预设/);
+  }
+});
+
 test("public docs describe strict option 1 and its two-step recovery path", async () => {
   const docs = await publicDocs();
   assert.match(docs, /关闭后本次继续使用；下次启动恢复原生界面/);

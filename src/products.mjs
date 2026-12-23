@@ -30,7 +30,7 @@ const CODEX = {
   // 控制服务只认 Origin: app://-（control-server.mjs 双重校验），这是防 CSRF 的硬闸门。
   supportsControlChannel: true,
   // 主题中心里露给用户看的两句话：改外观配色的指路，和「原生」那一项的名字
-  menuAppearanceHelp: "字体颜色显示不对？这通常是 Codex 本体的外观配色不匹配。点击左下角头像👉设置👉外观👉选择 浅色/深色 主题✅即可。",
+  menuAppearanceHelp: "字体颜色显示不对？在 Codex 的设置 → 外观里，选择与皮肤相配的浅色或深色主题。",
   menuNativeLabel: "原生 Codex",
   // Codex 自带 node，常驻代理直接复用它，避免依赖用户机器上的 node
   bundledNodeRelativePaths: [
@@ -72,7 +72,7 @@ const WORKBUDDY = {
   supportsControlChannel: false,
   // WorkBuddy 的外观开关在设置页的外观面板（app.asar 里的 settings.appearance.*），
   // 具体几级菜单没在真机逐级核过，所以只指到面板，不照抄 Codex 那串点击路径
-  menuAppearanceHelp: "字体颜色显示不对？这通常是 WorkBuddy 本体的外观配色不匹配。打开 WorkBuddy 设置里的「外观」，切换 浅色/深色✅即可。",
+  menuAppearanceHelp: "字体颜色显示不对？在 WorkBuddy 的设置 → 外观里，选择与皮肤相配的浅色或深色主题。",
   menuNativeLabel: "原生 WorkBuddy",
   // WorkBuddy 只带 node.tar.gz 压缩包，没有可直接执行的 node，常驻走系统 node
   bundledNodeRelativePaths: [],

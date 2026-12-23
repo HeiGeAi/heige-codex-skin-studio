@@ -55,6 +55,15 @@ test("ships the responsive Aurora Gallery dialog without animation", () => {
   assert.doesNotMatch(THEME_CENTER_STYLE, /@keyframes|animation:/);
 });
 
+test("the gallery has room for five rows at 900px without covering the window controls", () => {
+  const panel = /\[data-heige-role="theme-center"\]\s*\{([^}]*)\}/.exec(THEME_CENTER_STYLE)?.[1] ?? "";
+  const sizing = /height:\s*min\((\d+)px,\s*calc\(100vh - (\d+)px\)\)/.exec(panel);
+  assert.ok(sizing);
+  const [, cap, inset] = sizing.map(Number);
+  assert.ok(inset >= 64, "leave the backdrop padding outside the dialog");
+  assert.ok(Math.min(cap, 900 - inset) >= 828, "keep the last bundled theme visible");
+});
+
 test("limits Electron no-drag regions to interactive theme controls", () => {
   const rootRule = /#heige-codex-skin-menu\s*\{([^}]*)\}/.exec(THEME_CENTER_STYLE)?.[1] ?? "";
   const triggerRule = /\[data-heige-role="menu-trigger"\]\s*\{([^}]*)\}/.exec(THEME_CENTER_STYLE)?.[1] ?? "";

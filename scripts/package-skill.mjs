@@ -516,8 +516,9 @@ async function writeArchive(output, files, epoch, parentCapability, check) {
     const options = {
       mtime: new Date(epoch * 1000),
       mode: 0o100644,
-      compress: true,
-      compressionLevel: 9,
+      // ZIP STORE keeps the release bytes independent of the host's zlib.
+      // Most of the payload is already compressed media. Keep exact checks.
+      compress: false,
     };
     let inputBytes = 0;
     for (const file of files) {

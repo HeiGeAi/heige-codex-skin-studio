@@ -28,6 +28,17 @@ async function gitLines(...args) {
   return stdout.split(/\r?\n/).filter(Boolean);
 }
 
+test("public documentation uses portable paths or anonymous home examples", async () => {
+  const documents = await gitLines("-c", "core.quotePath=false", "ls-files", "--", "*.md");
+  assert.ok(documents.includes("README.md"));
+  const offenders = [];
+  for (const path of documents) {
+    const contents = await readFile(new URL(path, root), "utf8");
+    if (/\/Users\/(?!example\/)[\w.-]+\//.test(contents)) offenders.push(path);
+  }
+  assert.deepEqual(offenders, []);
+});
+
 test("security documentation states the real CDP and control-channel boundary", async () => {
   const text = await readFile(new URL("../SECURITY.md", import.meta.url), "utf8");
   for (const phrase of [

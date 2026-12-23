@@ -8,13 +8,35 @@ import { promisify } from "node:util";
 import test from "node:test";
 
 import { listThemes } from "../src/theme-store.mjs";
+import { runCli } from "../src/cli.mjs";
 import { renderThemeCount } from "../scripts/sync-derived.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const execFileAsync = promisify(execFile);
 const disposition = "docs/release/2026-07-16-audit-hardening-disposition.md";
 const artifact = "output/heige-codex-skin-studio.skill";
-const derived = ["README.md", "README.en.md", "docs/manual.md", "llms-full.txt", artifact, disposition];
+const palettes = "docs/native-themes.md";
+const derived = ["README.md", "README.en.md", "docs/manual.md", "llms-full.txt", palettes, artifact, disposition];
+
+test("the native palette guide matches the CLI for every bundled theme", async () => {
+  const directory = join(root, "themes");
+  const themes = await listThemes({ roots: [directory] });
+  const guide = await readFile(join(root, palettes), "utf8");
+  const lines = guide.split("\n").filter((line) => line.startsWith("codex-theme-v1:"));
+  assert.equal(lines.length, themes.length);
+  for (const item of themes) {
+    const code = await runCli(["export-native", "--app", "codex", "--theme", item.id], {
+      bundledThemesRoot: directory, userThemesRoot: join(root, "missing-user-themes"),
+    });
+    assert.ok(lines.includes(code), item.id);
+    const { theme, variant } = JSON.parse(code.slice("codex-theme-v1:".length));
+    assert.ok(["light", "dark"].includes(variant));
+    if (["light", "dark"].includes(item.appearance)) assert.equal(variant, item.appearance);
+    for (const color of [theme.accent, theme.surface, theme.ink, ...Object.values(theme.semanticColors)]) {
+      assert.match(color, /^#[a-f0-9]{6}$/);
+    }
+  }
+});
 
 for (const path of derived.slice(0, 3)) {
   test(`theme count updates only the marked number in ${path}`, async () => {
@@ -96,8 +118,8 @@ test("check detects and sync repairs each kind of derived drift without check wr
         await writeFile(fullPath, "stale package");
       } else if (path === disposition) {
         await writeFile(fullPath, previous.toString().replace(/(Package SHA-256: )[a-f0-9]{64}/, `$1${"0".repeat(64)}`));
-      } else if (path === "llms-full.txt") {
-        await writeFile(fullPath, "stale llms\n");
+      } else if (path === "llms-full.txt" || path === palettes) {
+        await writeFile(fullPath, "stale document\n");
       } else {
         await writeFile(fullPath, renderThemeCount(path, previous.toString(), 999));
       }
@@ -128,6 +150,7 @@ test("new tracked theme changes counts and package hash through the real sync co
   await assert.rejects(run(directory, "--check"), /npm run sync/);
   await run(directory);
   assert.match(await readFile(join(directory, "README.md"), "utf8"), /## 内置 2 套主题/);
+  assert.match(await readFile(join(directory, palettes), "utf8"), /投稿主题/);
   const current = await readFile(join(directory, artifact));
   assert.equal(current.equals(previous), false);
   const hash = createHash("sha256").update(current).digest("hex");

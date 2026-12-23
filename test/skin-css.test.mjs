@@ -3,6 +3,23 @@ import test from "node:test";
 
 import { buildSkinCss } from "../src/skin-css.mjs";
 
+test("narrow windows center the wallpaper and reserve the polaroid for wide, tall windows", () => {
+  const css = buildSkinCss({
+    theme: { id: "miku-488137", previewFocus: { x: 52, y: 33 } },
+    heroDataUrl: "data:image/webp;base64,AAAA",
+    polaroidDataUrl: "data:image/webp;base64,BBBB",
+  });
+  assert.match(css, /@media \(max-width: 780px\)[^{]*\{\s*#root\s*\{[^}]*background-position: center, center, 52% 33% !important/s);
+  assert.match(css, /@media \(min-width: 1360px\) and \(min-height: 640px\)\s*\{\s*body::after\s*\{/);
+  assert.equal(css.match(/body::after\s*\{/g).length, 1);
+  assert.match(css, /pointer-events: none/);
+  const invalid = buildSkinCss({
+    theme: { previewFocus: { x: "0; bad", y: 200 } }, heroDataUrl: "data:image/webp;base64,AAAA",
+  });
+  assert.match(invalid, /background-position: center, center, 50% 50% !important/);
+  assert.doesNotMatch(invalid, /bad|body::after/);
+});
+
 test("builds one fast generic skin from a theme and image data URL", () => {
   const css = buildSkinCss({
     theme: {
@@ -114,10 +131,23 @@ test("builds one fast generic skin from a theme and image data URL", () => {
   );
   assert.match(
     css,
-    /\[data-response-annotation-conversation\]\s+pre\s+button,[\s\S]*\[data-local-conversation-final-assistant\]\s+pre\s+button\s*\{[^}]*color:\s*var\(--heige-native-light-ink\)/s,
+    /\[data-response-annotation-conversation\]\s+pre\s+button,[\s\S]*\[data-local-conversation-final-assistant\]\s+pre\s+button\s*\{[^}]*color:\s*var\(--heige-text\)/s,
     "代码块操作按钮必须具备足够的对比度",
   );
   assert.doesNotMatch(css, /https?:\/\//);
+});
+
+test("code actions and native controls follow the theme, including dark presets", () => {
+  for (const [appearance, expected] of [["dark", "dark"], ["light", "light"], ["system", "light dark"]]) {
+    const css = buildSkinCss({
+      theme: { id: "demo", appearance, colors: { surface: "#171a2e", text: "#f0e6c8" } },
+      heroDataUrl: "data:image/png;base64,AAAA",
+    });
+    assert.ok(css.includes("color-scheme: " + expected + " !important"));
+    const buttons = /pre button\s*\{([^}]+)\}/.exec(css)[1];
+    assert.match(buttons, /color:\s*var\(--heige-text\)/);
+    assert.match(buttons, /background-color:\s*var\(--heige-surface\)/);
+  }
 });
 
 test("rejects invalid colors instead of emitting arbitrary CSS", () => {

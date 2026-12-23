@@ -17,7 +17,7 @@ git switch -c your-branch origin/main
 
 1. 新建 `themes/<theme-id>/`，包含 `theme.json`（对照现有主题填写 `schemaVersion`、`id`、`name`、`hero`、`appearance`、`colors`）与主视觉图片。
 2. 在 `ASSET_PROVENANCE.md` 里为每个图片素材登记一行，六个字段都要填，来源与授权必须如实。**素材来源不明或授权无法说明的图，不要提交。**
-3. 跑 `npm run sync`，自动同步三份文档的主题数量、`llms-full.txt`、确定性 `.skill` 安装包与发布哈希。
+3. 运行 `npm run sync` 同步主题数量、原生配色表、`llms-full.txt`、`.skill` 安装包与发布哈希。用 `npm run preview` 生成 `output/preview.html`，检查亮暗外观、缩略图和窄窗口取景。预览页仅供本地验收。
 4. 跑 `npm test`。素材来源表与 Git 跟踪文件必须一一对应，多一行少一行都会失败；也可单独跑 `node scripts/check-asset-provenance.mjs --check` 检查来源表。
 
 首次准备环境先跑 `npm ci`。新建的主题目录和图片需要先用 `git add themes/<theme-id>/ ASSET_PROVENANCE.md` 加入 Git 暂存区，再运行同步命令；打包器只接纳 Git 已跟踪的文件，不会自动暂存你的改动。同步后提交所有变更，包括生成的安装包与发布哈希。`npm run sync -- --check` 只校验，不改写派生产物；发现漂移时会提示重新同步。
@@ -40,6 +40,8 @@ npm run sync -- --check
 ```
 
 4. 改了 `src/` 或其他打包内容后，统一跑 `npm run sync`。它会以固定时间戳 `1704067200` 和 `HEIGE_ALLOW_TRACKED_PACKAGE_OUTPUT=1` 重建 `.skill`，并更新发布记录里唯一的 `heige-package-sha256` 标记。无需手工替换哈希，CI 会校验全部派生产物一致。
+
+打包器使用 ZIP 的 STORE 模式，固定条目顺序、权限和时间戳，避免不同运行时的压缩器造成字节差异。保留跨平台逐字节比对。新增开发脚本时确认它不进入运行包。
 
 5. 改动 `scripts/windows/` 时，本地没有 Windows 环境就明确说明，Windows 侧以 CI 的 `windows-2025` 任务（PowerShell 5.1 与 7 双跑）为准。**不要把只做过静态检查的改动描述成已验证。**
 6. 行为改动请补测试。安全相关路径（ACL、路径校验、进程身份、调试端口）的改动尤其需要覆盖失败路径。
